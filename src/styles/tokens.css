@@ -1,0 +1,60 @@
+:root {
+  /* Farbwerte (hell) – einzige Hex-Farbwerte des Projekts stehen in dieser Datei. */
+  --paper: #f3f0e8;
+  --surface: #faf8f2;
+  --ink: #11100d;
+  --graphite: #4c4a44;
+  --fog: #dad5c9;
+  --line: #11100d;
+  --muted-line: #a9a497;
+
+  /* Typografie */
+  --font-display: 'Jost Variable', 'Jost', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-hero: clamp(5.5rem, 22vw, 13rem);
+  --text-section: clamp(1.75rem, 4vw, 3rem);
+  --text-label: 0.75rem;
+
+  /* Abstände (4px-Raster) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Form, Ziele und Linien */
+  --radius: 2px;
+  --tap-target: 44px;
+  --border-section: 2px solid var(--line);
+  --focus-ring: 2px solid var(--line);
+
+  /* Übergänge */
+  --transition-fast: 120ms;
+  --transition-mid: 240ms;
+}
+
+[data-theme='dark'] {
+  --paper: #11110f;
+  --surface: #1a1a17;
+  --ink: #f2efe6;
+  --graphite: #b8b3a8;
+  --fog: #2c2b27;
+  --line: #f2efe6;
+  --muted-line: #5a574f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #11110f;
+    --surface: #1a1a17;
+    --ink: #f2efe6;
+    --graphite: #b8b3a8;
+    --fog: #2c2b27;
+    --line: #f2efe6;
+    --muted-line: #5a574f;
+  }
+}

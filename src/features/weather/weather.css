@@ -1,0 +1,276 @@
+/* Feinschliff: Luftqualität, Warnungen, Nowcast. Nur Tokens, keine Hex-Werte. */
+
+.air-quality {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.air-quality__aqi-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.air-quality__aqi-category {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.air-quality__pollutants {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.air-quality__pollutant {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.air-quality__pollutant-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.air-quality__bar-track {
+  height: 12px;
+  border: 1px solid var(--line);
+  background-color: var(--fog);
+}
+
+.air-quality__bar-fill {
+  height: 100%;
+  background-color: var(--ink);
+}
+
+.air-quality__bar-fill--empty {
+  background-color: transparent;
+  border-top: 2px dashed var(--muted-line);
+  border-bottom: 2px dashed var(--muted-line);
+  min-height: 6px;
+}
+
+.air-quality__note {
+  color: var(--graphite);
+}
+
+.air-quality__pollen {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.air-quality__pollen-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.air-quality__pollen-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pollen-level {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+.pollen-level--niedrig {
+  border: 1px solid var(--muted-line);
+  border-radius: 50%;
+  background-color: transparent;
+}
+
+.pollen-level--mittel {
+  border: 1px dashed var(--ink);
+  background-color: transparent;
+}
+
+.pollen-level--hoch {
+  border: 2px solid var(--ink);
+  background-color: var(--ink);
+}
+
+.pollen-level--none {
+  border: 1px dotted var(--muted-line);
+  background-color: transparent;
+}
+
+.alerts {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.alerts__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerts__item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background-color: var(--surface);
+}
+
+.severity-extreme {
+  border: 3px double var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.severity-severe {
+  border: 2px solid var(--ink);
+}
+
+.severity-moderate {
+  border: 2px dashed var(--ink);
+}
+
+.severity-minor {
+  border: 2px dotted var(--muted-line);
+}
+
+.severity-unknown {
+  border: 1px solid var(--muted-line);
+}
+
+.severity-marker {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+.severity-marker--extreme {
+  background-color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.severity-marker--severe {
+  border: 2px solid var(--ink);
+  background-color: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.severity-marker--moderate {
+  border: 2px dashed var(--ink);
+  background-color: transparent;
+}
+
+.severity-marker--minor {
+  border: 2px dotted var(--muted-line);
+  background-color: transparent;
+}
+
+.severity-marker--unknown {
+  border: 1px solid var(--muted-line);
+  background-color: transparent;
+}
+
+.alerts__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.alerts__prepare {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.alerts details {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.alerts details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.alerts__instruction {
+  white-space: pre-line;
+}
+
+.nowcast {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.nowcast__chart {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nowcast__item {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  flex: 1 1 0;
+  min-width: 0;
+  border-left: 1px solid var(--muted-line);
+}
+
+.nowcast__item:first-child {
+  border-left: none;
+}
+
+.nowcast__track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 56px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 0;
+}
+
+.nowcast-bar {
+  width: 100%;
+  max-width: 24px;
+  min-height: 4px;
+  background-color: var(--ink);
+  transition: height var(--transition-fast, 150ms ease-out);
+}
+
+.nowcast-bar--empty {
+  min-height: 6px;
+  height: 6px !important;
+  background-color: transparent;
+  border: 1px dashed var(--muted-line);
+}
+
+.nowcast-bar-label {
+  padding-top: var(--space-1);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--graphite);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nowcast-bar {
+    transition: none;
+  }
+}

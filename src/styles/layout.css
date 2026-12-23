@@ -1,0 +1,124 @@
+/* App-Shell: Skip-Link, Bottom-Tabs (mobil) und Navigationsschiene (Desktop). */
+
+.app-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: absolute;
+  top: calc(-1 * var(--space-8));
+  left: var(--space-4);
+  z-index: 50;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-4);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app-layout__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: var(--space-5);
+  padding-bottom: calc(var(--space-7) + 64px + env(safe-area-inset-bottom, 0px));
+}
+
+.nav-tabs {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  border-top: 2px solid var(--line);
+  background-color: var(--paper);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.nav-tabs__list {
+  display: flex;
+}
+
+.nav-tabs__item {
+  flex: 1;
+}
+
+.nav-tabs__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-1);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.nav-tabs__link svg {
+  flex: none;
+}
+
+.nav-tabs__link--active {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.nav-tabs__link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+@media (min-width: 1024px) {
+  .app-layout {
+    flex-direction: row;
+  }
+
+  .app-layout__main {
+    padding: var(--space-7);
+    padding-bottom: var(--space-7);
+  }
+
+  .nav-tabs {
+    position: sticky;
+    top: 0;
+    flex: none;
+    width: 112px;
+    height: 100dvh;
+    border-top: none;
+    border-right: 2px solid var(--line);
+    padding: env(safe-area-inset-top, 0px) var(--space-2) env(safe-area-inset-bottom, 0px);
+  }
+
+  .nav-tabs__list {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .nav-tabs__item {
+    flex: none;
+  }
+
+  .nav-tabs__link {
+    min-height: 64px;
+    padding: var(--space-3) var(--space-1);
+  }
+}

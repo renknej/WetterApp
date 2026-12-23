@@ -1,0 +1,213 @@
+/* Karten-Bedienelemente: Layer-Chips, Zeitleiste und Legende.
+   Nur Design-Tokens, currentColor und transparent – keine Hex-Farben. */
+
+/* ---- Kartencontainer ---- */
+.map-container {
+  min-height: 60dvh;
+  width: 100%;
+  position: relative;
+  border: var(--border-section);
+  background-color: var(--paper);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+@media (max-width: 640px) {
+  .map-container {
+    min-height: 55dvh;
+  }
+}
+
+/* ---- Layer-Chips ---- */
+.layer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  padding-left: max(var(--space-2), env(safe-area-inset-left));
+  padding-right: max(var(--space-2), env(safe-area-inset-right));
+}
+
+.layer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.layer-chip[aria-pressed='true'] {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.layer-chip:focus-visible,
+.map-timeline__button:focus-visible,
+.map-timeline__range:focus-visible,
+.map-legend__toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.layer-chip__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 var(--space-1);
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  font-size: var(--text-label);
+}
+
+/* ---- Zeitleiste ---- */
+.map-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  padding-left: max(var(--space-2), env(safe-area-inset-left));
+  padding-right: max(var(--space-2), env(safe-area-inset-right));
+  border-top: var(--border-section);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.map-timeline__time {
+  margin: 0;
+  font-weight: 600;
+}
+
+.map-timeline__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.map-timeline__range {
+  flex: 1;
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  accent-color: var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.map-timeline__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.map-timeline__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-timeline__button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---- Legende ---- */
+.map-legend {
+  color: var(--ink);
+}
+
+.map-legend__toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-legend__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+}
+
+.map-legend__note {
+  margin: 0;
+}
+
+.map-legend__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.map-legend__hint {
+  color: var(--graphite);
+}
+
+/* Musterfelder: monochrom über currentColor auf transparent. */
+.legend-pattern {
+  flex: none;
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  border: 1px solid var(--ink);
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.legend-pattern--solid {
+  background-color: currentColor;
+}
+
+.legend-pattern--dashed {
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px);
+  background-position: center;
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+}
+
+.legend-pattern--dots {
+  background: radial-gradient(circle, currentColor 2px, transparent 2.5px);
+  background-size: 10px 10px;
+}
+
+.legend-pattern--stripes {
+  background: repeating-linear-gradient(45deg, currentColor 0 4px, transparent 4px 10px);
+}

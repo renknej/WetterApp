@@ -1,0 +1,7 @@
+node_modules
+dist
+.pi-build
+coverage
+playwright-report
+test-results
+.DS_Store
