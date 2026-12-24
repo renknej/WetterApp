@@ -1,6 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LAYERS } from './layers';
 import BigPictureMap from './BigPictureMap';
 
 const mockState = vi.hoisted(() => ({
@@ -92,8 +91,14 @@ vi.mock('maplibre-gl', () => {
   };
 });
 
-const FRAME_1 = 1735689600; // 2025-01-01T00:00:00.000Z
-const FRAME_2 = 1735700400; // 2025-01-01T03:00:00.000Z
+const HOST = 'https://tilecache.rainviewer.com';
+const PATH_1 = 'v2/radar/nowcast_2h/20261222/1200';
+const PATH_2 = 'v2/radar/nowcast_2h/20261222/1210';
+const PLACE = { name: 'Berlin', latitude: 52.52, longitude: 13.405 };
+
+function templateFor(path: string): string {
+  return `${HOST}/${path}/256/{z}/{x}/{y}/2/1_1.png`;
+}
 
 function stubBasemapFetch(): void {
   vi.stubGlobal(
@@ -115,8 +120,6 @@ function lastInstance(): Record<string, unknown> {
   if (!instance) throw new Error('keine Map-Instanz');
   return instance;
 }
-
-const PLACE = { name: 'Berlin', latitude: 52.52, longitude: 13.405 };
 
 beforeEach(() => {
   mockState.instances = [];
@@ -140,8 +143,8 @@ describe('BigPictureMap', () => {
     const onReady = vi.fn();
     render(
       <BigPictureMap
-        layer={LAYERS.lage}
-        frameTimeSec={FRAME_1}
+        host={HOST}
+        path={PATH_1}
         place={PLACE}
         dark={false}
         onReady={onReady}
@@ -156,109 +159,81 @@ describe('BigPictureMap', () => {
     await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
   });
 
-  it('legt für beide "lage"-Layer eine WMS-Rasterquelle mit GetMap-URL an', async () => {
-    render(<BigPictureMap layer={LAYERS.lage} frameTimeSec={FRAME_1} place={PLACE} dark={false} />);
+  it('legt eine RainViewer-Rasterquelle mit Template an', async () => {
+    render(<BigPictureMap host={HOST} path={PATH_1} place={PLACE} dark={false} />);
     await waitFor(() => expect(mockState.instances).toHaveLength(1));
     const instance = lastInstance() as unknown as {
       addSourceCalls: Array<{ id: string; spec: Record<string, unknown> }>;
       addLayerCalls: Array<Record<string, unknown>>;
     };
-    await waitFor(() => expect(instance.addSourceCalls).toHaveLength(2));
-    expect(instance.addSourceCalls.map((c) => c.spec['type'])).toEqual(['raster', 'raster']);
+    await waitFor(() => expect(instance.addSourceCalls).toHaveLength(1));
 
-    const expected = [
-      {
-        layer: 'dwd:Icon-eu_reg00625_fd_sl_QFF',
-        style: 'icon-eu_reg00625_fd_sl_qff_isolines',
-      },
-      {
-        layer: 'dwd:Icon-eu_reg00625_fd_sl_TOTPREC03H',
-        style: 'icon-eu_reg00625_fd_sl_totprec03h_lawa',
-      },
-    ];
-    instance.addSourceCalls.forEach((call, index) => {
-      const tiles = call.spec['tiles'] as string[];
-      expect(tiles).toHaveLength(1);
-      const raw = tiles[0];
-      expect(raw).toContain('request=GetMap');
-      expect(raw).toContain(`layers=${encodeURIComponent(expected[index]!.layer)}`);
-      expect(raw).toContain(`styles=${encodeURIComponent(expected[index]!.style)}`);
-      expect(raw).toContain('srs=EPSG%3A3857');
-      expect(raw).toContain(`time=${encodeURIComponent(new Date(FRAME_1 * 1000).toISOString())}`);
-      expect(raw).toContain('width=512');
-      expect(raw).toContain('height=512');
-      expect(raw).toContain('bbox={bbox-epsg-3857}');
-      const parsed = new URL(raw);
-      expect(parsed.searchParams.get('request')).toBe('GetMap');
-      expect(parsed.searchParams.get('layers')).toBe(expected[index]!.layer);
-      expect(parsed.searchParams.get('styles')).toBe(expected[index]!.style);
-      expect(parsed.searchParams.get('srs')).toBe('EPSG:3857');
-      expect(parsed.searchParams.get('time')).toBe(new Date(FRAME_1 * 1000).toISOString());
-      expect(parsed.searchParams.get('width')).toBe('512');
-      expect(parsed.searchParams.get('height')).toBe('512');
-    });
+    const source = instance.addSourceCalls[0];
+    expect(source.id).toBe('rainviewer-radar');
+    expect(source.spec['type']).toBe('raster');
+    expect(source.spec['tileSize']).toBe(256);
+    expect(source.spec['tiles']).toEqual([templateFor(PATH_1)]);
 
-    expect(instance.addLayerCalls).toHaveLength(2);
-    for (const layer of instance.addLayerCalls) {
-      expect(layer['type']).toBe('raster');
-      expect(layer['paint']).toMatchObject({
-        'raster-saturation': -1,
-        'raster-contrast': 0.15,
-        'raster-opacity': 0.75,
-      });
-    }
-    // Reihenfolge wie in layer.wmsLayers.
-    expect(instance.addLayerCalls.map((l) => l['source'])).toEqual(['wms-0', 'wms-1']);
+    expect(instance.addLayerCalls).toHaveLength(1);
+    const layer = instance.addLayerCalls[0];
+    expect(layer['type']).toBe('raster');
+    expect(layer['source']).toBe('rainviewer-radar');
+    expect(layer['paint']).toMatchObject({ 'raster-opacity': 0.75 });
+  });
+
+  it('fügt ohne Pfad keine Radar-Quelle hinzu, meldet aber onReady', async () => {
+    const onReady = vi.fn();
+    render(
+      <BigPictureMap host={HOST} path={null} place={PLACE} dark={false} onReady={onReady} />,
+    );
+    await waitFor(() => expect(mockState.instances).toHaveLength(1));
+    const instance = lastInstance() as unknown as {
+      addSourceCalls: Array<unknown>;
+    };
+    await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+    expect(instance.addSourceCalls).toHaveLength(0);
   });
 
   it('setzt eine Standortmarkierung an den Ortskoordinaten', async () => {
-    render(<BigPictureMap layer={LAYERS.lage} frameTimeSec={FRAME_1} place={PLACE} dark={false} />);
+    render(<BigPictureMap host={HOST} path={PATH_1} place={PLACE} dark={false} />);
     await waitFor(() => expect(mockState.markers).toHaveLength(1));
     expect(mockState.markers[0]?.['lngLat']).toEqual([13.405, 52.52]);
   });
 
-  it('aktualisiert bei Zeitwechsel die Quellen per setTiles, ohne neue Karte', async () => {
-    const props = {
-      layer: LAYERS.lage,
-      place: PLACE,
-      dark: false,
-    } as const;
-    const { rerender } = render(<BigPictureMap {...props} frameTimeSec={FRAME_1} />);
+  it('aktualisiert bei Frame-Wechsel die Quelle per setTiles, ohne neue Karte', async () => {
+    const props = { host: HOST, place: PLACE, dark: false } as const;
+    const { rerender } = render(<BigPictureMap {...props} path={PATH_1} />);
     await waitFor(() => expect(mockState.instances).toHaveLength(1));
     const instance = lastInstance() as unknown as {
       sources: Map<string, { setTilesCalls: Array<unknown[]> }>;
     };
-    await waitFor(() => expect(instance.sources.size).toBe(2));
+    await waitFor(() => expect(instance.sources.size).toBe(1));
 
-    rerender(<BigPictureMap {...props} frameTimeSec={FRAME_2} />);
+    rerender(<BigPictureMap {...props} path={PATH_2} />);
 
     await waitFor(() => {
-      expect(instance.sources.get('wms-0')?.setTilesCalls).toHaveLength(1);
+      expect(instance.sources.get('rainviewer-radar')?.setTilesCalls).toHaveLength(1);
     });
     expect(mockState.instances).toHaveLength(1);
-    const newTiles = instance.sources.get('wms-0')?.setTilesCalls[0]?.[0] as string[];
-    expect(newTiles).toHaveLength(1);
-    expect(newTiles[0]).toContain(
-      `time=${encodeURIComponent(new Date(FRAME_2 * 1000).toISOString())}`,
-    );
-    expect(newTiles[0]).toContain('bbox={bbox-epsg-3857}');
+    const newTiles = instance.sources.get('rainviewer-radar')?.setTilesCalls[0]?.[0] as string[];
+    expect(newTiles).toEqual([templateFor(PATH_2)]);
   });
 
   it('ruft remove beim Unmount auf', async () => {
     const { unmount } = render(
-      <BigPictureMap layer={LAYERS.lage} frameTimeSec={FRAME_1} place={PLACE} dark={false} />,
+      <BigPictureMap host={HOST} path={PATH_1} place={PLACE} dark={false} />,
     );
     await waitFor(() => expect(mockState.instances).toHaveLength(1));
     unmount();
     expect(lastInstance()['removed']).toBe(true);
   });
 
-  it('meldet einen error-Event einmalig als "Layer derzeit nicht verfügbar"', async () => {
+  it('meldet einen error-Event einmalig als "Radar derzeit nicht verfügbar"', async () => {
     const onLayerError = vi.fn();
     render(
       <BigPictureMap
-        layer={LAYERS.lage}
-        frameTimeSec={FRAME_1}
+        host={HOST}
+        path={PATH_1}
         place={PLACE}
         dark={false}
         onLayerError={onLayerError}
@@ -269,7 +244,7 @@ describe('BigPictureMap', () => {
     instance.emit('error', { message: 'tile failed' });
     instance.emit('error', { message: 'tile failed again' });
     expect(onLayerError).toHaveBeenCalledTimes(1);
-    expect(onLayerError).toHaveBeenCalledWith('Layer derzeit nicht verfügbar');
+    expect(onLayerError).toHaveBeenCalledWith('Radar derzeit nicht verfügbar');
   });
 
   it('baut die Karte trotzdem, wenn der Style-Fetch fehlschlägt (Fallback)', async () => {
@@ -277,30 +252,18 @@ describe('BigPictureMap', () => {
       'fetch',
       vi.fn(async () => Promise.reject(new Error('offline'))),
     );
-    render(<BigPictureMap layer={LAYERS.lage} frameTimeSec={FRAME_1} place={PLACE} dark={false} />);
+    render(<BigPictureMap host={HOST} path={PATH_1} place={PLACE} dark={false} />);
     await waitFor(() => expect(mockState.instances).toHaveLength(1));
-    const instance = lastInstance() as unknown as {
-      addSourceCalls: Array<unknown>;
-    };
-    await waitFor(() => expect(instance.addSourceCalls).toHaveLength(2));
+    const instance = lastInstance() as unknown as { addSourceCalls: Array<unknown> };
+    await waitFor(() => expect(instance.addSourceCalls).toHaveLength(1));
   });
 
   it('zeigt bei fehlgeschlagener Initialisierung einen Hinweis statt zu crashen', async () => {
     mockState.failConstructor = true;
-    const onLayerError = vi.fn();
-    render(
-      <BigPictureMap
-        layer={LAYERS.lage}
-        frameTimeSec={FRAME_1}
-        place={PLACE}
-        dark={false}
-        onLayerError={onLayerError}
-      />,
-    );
+    render(<BigPictureMap host={HOST} path={PATH_1} place={PLACE} dark={false} />);
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Karte konnte nicht geladen werden.',
     );
-    expect(onLayerError).toHaveBeenCalledWith('Karte konnte nicht geladen werden.');
     expect(screen.getByTestId('big-picture-map')).toBeInTheDocument();
   });
 });

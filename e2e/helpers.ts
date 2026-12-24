@@ -1,14 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 import {
   airQualityFixture,
-  dwdWarningsFixture,
   ensembleFixture,
   forecastFixture,
   geocodingResults,
   mapStyleFixture,
   pollenFixture,
-  transparentPngBuffer,
-  wmsCapabilitiesXml,
+  radarPngBuffer,
+  rainViewerMapsFixture,
 } from './fixtures';
 
 export const BERLIN_PLACE = {
@@ -42,8 +41,6 @@ export interface MockApisOptions {
   forecastStatus?: (attempt: number) => number;
   /** Fester HTTP-Status für Air-Quality- und Pollen-Antworten. */
   airQualityStatus?: number;
-  /** Fester HTTP-Status für die DWD-WFS-Antwort. */
-  dwdWfsStatus?: number;
 }
 
 export interface MockApisHandle {
@@ -124,48 +121,21 @@ export async function mockApis(page: Page, options: MockApisOptions = {}): Promi
     });
   });
 
-  await page.route('https://maps.dwd.de/geoserver/ows**', async (route) => {
-    const url = new URL(route.request().url());
-    if ((url.searchParams.get('request') ?? '').toLowerCase() === 'getcapabilities') {
-      await route.fulfill({
-        status: 200,
-        contentType: 'text/xml',
-        body: '<?xml version="1.0" encoding="UTF-8"?><WFS_Capabilities version="2.0.0"></WFS_Capabilities>',
-      });
-      return;
-    }
-    if (options.dwdWfsStatus !== undefined && options.dwdWfsStatus !== 200) {
-      await route.fulfill({ status: options.dwdWfsStatus, body: 'Fehler' });
-      return;
-    }
+  await page.route('https://api.rainviewer.com/public/weather-maps.json**', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(dwdWarningsFixture),
+      body: JSON.stringify(rainViewerMapsFixture),
     });
   });
 
-  await page.route('https://maps.dwd.de/geoserver/dwd/wms**', async (route) => {
-    const url = new URL(route.request().url());
-    const request = (url.searchParams.get('request') ?? '').toLowerCase();
-    if (request === 'getcapabilities') {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/xml',
-        body: wmsCapabilitiesXml,
-      });
-      return;
-    }
-    if (request === 'getmap') {
-      await route.fulfill({ status: 200, contentType: 'image/png', body: transparentPngBuffer });
-      return;
-    }
-    await route.fulfill({ status: 200, body: '' });
+  await page.route('https://tilecache.rainviewer.com/**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'image/png', body: radarPngBuffer });
   });
 
   await page.route('https://tiles.openfreemap.org/**', async (route) => {
     const url = new URL(route.request().url());
-    if (url.pathname.endsWith('/styles/positron')) {
+    if (url.pathname.endsWith('/styles/liberty') || url.pathname.endsWith('/styles/dark')) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',

@@ -1,5 +1,3 @@
-import type { WeatherAlert } from './alerts';
-
 /**
  * Zentrale fachliche Typen der Wetter-App.
  *
@@ -196,10 +194,4 @@ export interface PollenData {
   mugwort_pollen: number | null;
   olive_pollen: number | null;
   ragweed_pollen: number | null;
-}
-
-/** Ergebnis eines DWD-Warnungsabrufs. */
-export interface DwdWarningsResult {
-  applicable: boolean;
-  alerts: WeatherAlert[];
 }

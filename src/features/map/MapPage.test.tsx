@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { wmsCapabilitiesXml } from '../../test/fixtures';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RAINVIEWER_MAPS_URL } from '../../api/endpoints';
+import { clearRadarMapsCache } from '../../api/radar';
+import { rainViewerMapsFixture } from '../../test/fixtures';
 import { server } from '../../test/server';
 import MapPage from './MapPage';
 
@@ -15,36 +17,27 @@ vi.mock('./webgl', () => ({
 }));
 
 vi.mock('./BigPictureMap', () => ({
-  default: function MapStub(props: { layer: { id: string }; frameTimeSec: number | null }) {
+  default: function MapStub(props: { host: string; path: string | null }) {
     return (
-      <div
-        data-testid="map-stub"
-        data-layer={props.layer.id}
-        data-time={props.frameTimeSec ?? ''}
-      />
+      <div data-testid="map-stub" data-host={props.host} data-path={props.path ?? ''} />
     );
   },
 }));
 
-const isCapabilitiesRequest = ({ request }: { request: Request }): boolean =>
-  new URL(request.url).searchParams.get('request') === 'GetCapabilities';
-
-function capabilitiesResponse() {
-  return HttpResponse.text(wmsCapabilitiesXml, {
-    headers: { 'Content-Type': 'application/xml' },
-  });
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location-probe">{location.pathname}</div>;
 }
 
-function renderMapPage(initialPath: string) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, retryDelay: 0 } },
-  });
+function renderAt(initialPath: string) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[initialPath]}>
+        <LocationProbe />
         <Routes>
-          <Route path="/karte/:layer?" element={<MapPage />} />
-          <Route path="/" element={<p>Wetter-Home</p>} />
+          <Route path="/karte" element={<MapPage />} />
+          <Route path="/karte/:layer" element={<MapPage />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -52,121 +45,58 @@ function renderMapPage(initialPath: string) {
 }
 
 beforeEach(() => {
+  clearRadarMapsCache();
   localStorage.clear();
-  webglMock.value = true;
-});
-
-afterEach(() => {
-  localStorage.clear();
-  webglMock.value = true;
 });
 
 describe('MapPage', () => {
-  it('/karte/lage zeigt Chips, Legende, Zeitleiste, Quellenzeile und Attribution', async () => {
-    renderMapPage('/karte/lage');
+  it('zeigt Reginradar, Zeitleiste und Radar-Quelle', async () => {
+    renderAt('/karte');
 
-    expect(await screen.findByRole('heading', { name: 'Großes Wetterbild' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Zurück zum Wetter' })).toHaveAttribute('href', '/');
-    // LayerChips
-    expect(screen.getByRole('navigation', { name: 'Kartenlayer' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Wetterlage/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    expect(screen.getByRole('heading', { name: 'Regenradar' })).toBeInTheDocument();
+    // Zeitleiste erscheint, sobald die Radar-Metadaten geladen sind.
+    await screen.findByRole('button', { name: 'Jetzt' });
+
+    const stub = screen.getByTestId('map-stub');
+    expect(stub).toHaveAttribute('data-host', 'https://tilecache.rainviewer.com');
+    expect(stub.getAttribute('data-path')).not.toBe('');
+
+    // Quellenhinweise.
+    expect(screen.getByText('OpenFreeMap © OpenMapTiles · Data from OpenStreetMap')).toBeInTheDocument();
+    expect(screen.getByText('Regenradar: RainViewer')).toBeInTheDocument();
+  });
+
+  it('leitet /karte/:layer auf /karte um', async () => {
+    renderAt('/karte/lage');
+    await waitFor(() =>
+      expect(screen.getByTestId('location-probe')).toHaveTextContent('/karte'),
     );
-    // Legende
-    expect(screen.getByRole('button', { name: 'Legende' })).toBeInTheDocument();
-    // Zeitleiste (Range-Input) nach Capabilities-Load
-    expect(await screen.findByRole('slider', { name: 'Zeitschritt' })).toBeInTheDocument();
-    expect(screen.getByTestId('map-stub')).toHaveAttribute('data-layer', 'lage');
-    // Quellen-/Zeitfensterzeile
-    expect(await screen.findByText(/DWD ICON-EU · Wetterlage ·/)).toBeInTheDocument();
-    // Attributionslinks
-    expect(screen.getByRole('link', { name: /OpenFreeMap/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /OpenFreeMap © OpenMapTiles/ })).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /Deutscher Wetterdienst \(DWD\)/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Kartendaten: Deutscher Wetterdienst/)).toBeInTheDocument();
-    expect(screen.getByText(/nicht offline gespeichert/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Regenradar' })).toBeInTheDocument();
   });
 
-  it('frameTimeSec im Stub entspricht einem Zeitschritt der Fixture', async () => {
-    renderMapPage('/karte/lage');
-    await screen.findByRole('slider', { name: 'Zeitschritt' });
-    const stub = await screen.findByTestId('map-stub');
-    const expected = Array.from(
-      { length: 9 },
-      (_, i) => Math.floor(Date.parse('2026-12-21T00:00:00Z') / 1000) + i * 3 * 3600,
-    );
-    expect(expected).toContain(Number(stub.getAttribute('data-time')));
-  });
+  it('zeigt bei fehlgeschlagenen Metadaten einen Hinweis und behält die Basiskarte', async () => {
+    server.use(http.get(RAINVIEWER_MAPS_URL, () => HttpResponse.text('kaputt', { status: 500 })));
+    renderAt('/karte');
 
-  it('Klick auf Chip "Radar (Deutschland)" wechselt Layer und zeigt Deutschland-Hinweis', async () => {
-    renderMapPage('/karte/lage');
-    await screen.findByRole('slider', { name: 'Zeitschritt' });
-
-    await userEvent.click(screen.getByRole('button', { name: /Radar/ }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('map-stub')).toHaveAttribute('data-layer', 'radar');
-    });
-    expect(screen.getByRole('button', { name: /Radar/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /Radar/ }).textContent).toContain('Deutschland');
-    expect(await screen.findByRole('slider', { name: 'Zeitschritt' })).toBeInTheDocument();
-  });
-
-  it('Capabilities 500 → Fehler mit Retry; Retry mit Erfolg lädt Zeitleiste', async () => {
-    server.use(http.get(isCapabilitiesRequest, () => HttpResponse.text('kaputt', { status: 500 })));
-    renderMapPage('/karte/lage');
-
-    expect(await screen.findByText('Layer derzeit nicht verfügbar')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Radar derzeit nicht verfügbar');
     expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument();
 
-    server.use(http.get(isCapabilitiesRequest, () => capabilitiesResponse()));
-    await userEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
-
-    expect(await screen.findByRole('slider', { name: 'Zeitschritt' })).toBeInTheDocument();
-    expect(screen.queryByText('Layer derzeit nicht verfügbar')).not.toBeInTheDocument();
+    // Basiskarte ohne Radar bleibt sichtbar (kein Pfad).
+    const stub = screen.getByTestId('map-stub');
+    expect(stub).toHaveAttribute('data-path', '');
   });
 
-  it('supportsWebGL2 false → img-Fallback und Chips bleiben', async () => {
-    webglMock.value = false;
-    renderMapPage('/karte/lage');
-    await screen.findByRole('slider', { name: 'Zeitschritt' });
+  it('lädt nach Klick auf „Erneut versuchen“ die Frames nach', async () => {
+    server.use(http.get(RAINVIEWER_MAPS_URL, () => HttpResponse.text('kaputt', { status: 500 })));
+    const user = userEvent.setup();
+    renderAt('/karte');
 
-    const img = await screen.findByRole('img');
-    expect(img).toHaveAttribute('src', expect.stringContaining('GetMap'));
-    expect(
-      within(screen.getByRole('navigation', { name: 'Kartenlayer' })).getAllByRole('button'),
-    ).toHaveLength(7);
-    expect(screen.queryByTestId('map-stub')).not.toBeInTheDocument();
-  });
+    await screen.findByRole('alert');
+    server.use(http.get(RAINVIEWER_MAPS_URL, () => HttpResponse.json(rainViewerMapsFixture)));
 
-  it('supportsWebGL2 false bei radar → Text "ohne WebGL2"', async () => {
-    webglMock.value = false;
-    renderMapPage('/karte/radar');
-    await screen.findByRole('slider', { name: 'Zeitschritt' });
-    expect(await screen.findByText(/ohne WebGL2/i)).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('navigation', { name: 'Kartenlayer' })).getAllByRole('button'),
-    ).toHaveLength(7);
-  });
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 
-  it('unbekannter Layer /karte/quatsch → Wetterlage', async () => {
-    renderMapPage('/karte/quatsch');
-    expect(await screen.findByRole('heading', { name: 'Großes Wetterbild' })).toBeInTheDocument();
-    await screen.findByRole('slider', { name: 'Zeitschritt' });
-    expect(screen.getByTestId('map-stub')).toHaveAttribute('data-layer', 'lage');
-    expect(screen.getByRole('button', { name: /Wetterlage/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
-
-  it('warnungen zeigt "Aktueller Stand" ohne Zeitleiste', async () => {
-    renderMapPage('/karte/warnungen');
-    expect(await screen.findByText('Aktueller Stand')).toBeInTheDocument();
-    expect(screen.queryByRole('slider', { name: 'Zeitschritt' })).not.toBeInTheDocument();
-    expect(screen.getByTestId('map-stub')).toHaveAttribute('data-layer', 'warnungen');
+    await screen.findByRole('button', { name: 'Jetzt' });
+    expect(screen.getByTestId('map-stub').getAttribute('data-path')).not.toBe('');
   });
 });

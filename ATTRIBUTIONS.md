@@ -49,13 +49,12 @@ aktuellen Gerätekoordinaten abgefragt, um Land und Region für die Wahl des nat
 Prognosemodells zu bestimmen. Kein API-Key; Fehler werden still behandelt
 (Best-Match-Fallback).
 
-### Deutscher Wetterdienst (DWD)
+### Regenradar (RainViewer)
 
-[Deutscher Wetterdienst (DWD), CC BY 4.0](https://www.dwd.de/DE/leistungen/opendata/opendata_node.html)
-– Open Data, Lizenz: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Regenradar von RainViewer](https://www.rainviewer.com/) – der Niederschlagsradar der
+letzten Stunden. Es werden ausschließlich die von RainViewer gelieferten Frames angezeigt.
 
-Verwendet für amtliche Warnungen (WFS, `dwd:Warnungen_Gemeinden_vereinigt`) und
-Kartenlayer (WMS, u. a. ICON-EU: Lage, Temperatur, Wind, Regen, Radar, Satellit).
+Amtliche Wetterwarnungen sind derzeit nicht integriert.
 
 ### Luftqualität & Pollen (CAMS / Copernicus über Open-Meteo)
 
@@ -74,12 +73,8 @@ OpenFreeMap © OpenMapTiles · Data from OpenStreetMap
 
 ## Schrift
 
-Jost ([indestructible-type/Jost](https://github.com/indestructible-type/Jost)), lizenziert
-unter der [SIL Open Font License 1.1](http://scripts.sil.org/OFL).
-Die Schrift wird selbst gehostet (keine Google-Fonts). Lizenztexte:
-
-- `public/fonts/OFL-Jost.txt`
-- `LICENSES/Jost-OFL-1.1.txt`
+Die App verwendet die Systemschrift (`system-ui`); es werden keine externen Schriften
+geladen (keine Google-Fonts).
 
 ## Modellvorhersage, keine Messung
 
@@ -91,14 +86,14 @@ Modelle interpoliert sein. Ensembles können zu schmal streuen.
 
 - Keine Konten, keine Cookies, kein Tracking, keine Werbung, keine Analytics.
 - Der Standort wird nur nach ausdrücklicher Aktion gelesen und lokal gespeichert.
-- Für Vorhersagen werden die Koordinaten an Open-Meteo bzw. DWD übermittelt – das ist
-  ein notwendiger Teil der Funktion.
+- Für Vorhersagen werden die Koordinaten an Open-Meteo übermittelt – das ist ein
+  notwendiger Teil der Funktion.
 - Gespeicherte Orte und Cache liegen ausschließlich auf dem Gerät und lassen sich in
   den Einstellungen löschen.
 - Bei „Mein Standort“ werden die Koordinaten einmalig an BigDataCloud übermittelt,
   um Land und Region zu bestimmen (Reverse-Geocoding).
-- Externe Verbindungen: Open-Meteo (Forecast, Ensemble, Geocoding, Air Quality), DWD
-  (WFS, WMS), BigDataCloud (Reverse-Geocoding, nur Standort), OpenFreeMap
+- Externe Verbindungen: Open-Meteo (Forecast, Ensemble, Geocoding, Air Quality),
+  RainViewer (Regenradar), BigDataCloud (Reverse-Geocoding, nur Standort), OpenFreeMap
   (Style/Tiles). Keine Google-Fonts.
 
 ## Lizenz des App-Codes

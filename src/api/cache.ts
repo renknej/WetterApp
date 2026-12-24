@@ -6,7 +6,7 @@ export const CACHE_STORE_NAME = 'entries';
 export const CACHE_SCHEMA_VERSION = 1;
 export const MAX_CACHED_PLACES = 8;
 
-export type CacheKind = 'forecast' | 'ensemble' | 'air' | 'pollen' | 'alerts';
+export type CacheKind = 'forecast' | 'ensemble' | 'air' | 'pollen';
 
 export interface CacheEnvelope<T = unknown> {
   schemaVersion: number;

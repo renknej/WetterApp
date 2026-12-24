@@ -84,14 +84,18 @@ export function Hero({
   const high = today?.temperatureMaxC;
   const low = today?.temperatureMinC;
 
+  const gradientClass = heroGradientClass(description?.category ?? 'unknown', isDay);
+
   return (
-    <header className={`hero ${isDay ? 'day' : 'night'}`} data-time={isDay ? 'day' : 'night'}>
+    <header
+      className={`hero ${isDay ? 'day' : 'night'} ${gradientClass}`}
+      data-time={isDay ? 'day' : 'night'}
+    >
       <div aria-hidden="true" className="hero__motif" />
       <h1 ref={headingRef} tabIndex={-1}>
         {placeName}
       </h1>
       {region ? <p className="hero__region">{region}</p> : null}
-      {headerActions ? <div>{headerActions}</div> : null}
       <p className="hero__temperature" style={{ fontSize: 'var(--text-hero)' }}>
         {temperature === undefined || temperature === null
           ? DASH
@@ -109,17 +113,45 @@ export function Hero({
       {today && ((high !== null && high !== undefined) || (low !== null && low !== undefined)) ? (
         <p className="hero__range">
           {high !== null && high !== undefined ? (
-            <>Tageshoch {formatTemperature(high, tempUnit)}</>
+            <>Hoch {formatTemperature(high, tempUnit)}</>
           ) : null}
           {high !== null && high !== undefined && low !== null && low !== undefined ? ' · ' : null}
           {low !== null && low !== undefined ? (
-            <>Tagestief {formatTemperature(low, tempUnit)}</>
+            <>Tief {formatTemperature(low, tempUnit)}</>
           ) : null}
         </p>
       ) : null}
+      {headerActions ? <div className="hero__actions">{headerActions}</div> : null}
       {description ? (
-        <WeatherGlyph category={description.category} isDay={isDay} size={96} decorative />
+        <span aria-hidden="true" className="hero__glyph">
+          <WeatherGlyph category={description.category} isDay={isDay} size={96} decorative />
+        </span>
       ) : null}
     </header>
   );
+}
+
+/** Verlaufsklasse je Wetterkategorie und Tageszeit (Material-3-Stil). */
+function heroGradientClass(category: string, isDay: boolean): string {
+  const period = isDay ? 'day' : 'night';
+  switch (category) {
+    case 'clear':
+    case 'partly-cloudy':
+      return `hero--clear-${period}`;
+    case 'cloudy':
+    case 'fog':
+    case 'unknown':
+      return `hero--cloudy-${period}`;
+    case 'drizzle':
+    case 'rain':
+    case 'freezing-rain':
+    case 'showers':
+      return `hero--rain-${period}`;
+    case 'snow':
+      return `hero--snow-${period}`;
+    case 'thunderstorm':
+      return `hero--thunderstorm-${period}`;
+    default:
+      return `hero--cloudy-${period}`;
+  }
 }

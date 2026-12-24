@@ -65,8 +65,8 @@ describe('Hero', () => {
     expect(screen.getByText('Berlin, Deutschland')).toBeInTheDocument();
     expect(screen.getByText('4 °C')).toBeInTheDocument();
     expect(screen.getByText(/Gefühlt wie/)).toBeInTheDocument();
-    expect(screen.getByText(/Tageshoch 6 °C/)).toBeInTheDocument();
-    expect(screen.getByText(/Tagestief 2 °C/)).toBeInTheDocument();
+    expect(screen.getByText(/Hoch 6 °C/)).toBeInTheDocument();
+    expect(screen.getByText(/Tief 2 °C/)).toBeInTheDocument();
     expect(screen.getByText('Bedeckt')).toBeInTheDocument();
   });
 
@@ -82,7 +82,7 @@ describe('Hero', () => {
     );
     // 4.2 °C ≈ 39.56 °F → 40 °F
     expect(screen.getByText('40 °F')).toBeInTheDocument();
-    expect(screen.getByText(/Tageshoch 44 °F/)).toBeInTheDocument();
+    expect(screen.getByText(/Hoch 44 °F/)).toBeInTheDocument();
   });
 
   it('rendert Tag-Glyph mit data-time day und Größe 96', () => {

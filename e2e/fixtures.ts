@@ -1,7 +1,7 @@
 /**
  * Deterministische Roh-API-Fixtures für die Playwright-E2E-Tests.
  * Alle Zeitstempel sind Epoch-Sekunden. Die Verankerung liegt im Jahr 2030,
- * damit DWD-Warnungen gegenüber der echten Systemzeit aktiv bleiben.
+ * damit die Radar-Frames deterministisch sind.
  */
 
 export const FIXTURE_EPOCH_SEC = Date.UTC(2030, 5, 15, 12, 0, 0) / 1000;
@@ -179,67 +179,22 @@ export const pollenFixture = {
   },
 };
 
-const warningFeature = (
-  properties: Record<string, string | number>,
-): { type: string; properties: Record<string, string | number> } => ({
-  type: 'Feature',
-  properties,
-});
-
-export const dwdWarningsFixture = {
-  type: 'FeatureCollection',
-  features: [
-    warningFeature({
-      IDENTIFIER: 'E2E-ACTIVE-1',
-      EVENT: 'Wetterwarnung: Windböen',
-      HEADLINE: 'Windböen in Berlin',
-      DESCRIPTION: 'Starke Windböen bis 70 km/h.',
-      INSTRUCTION: 'Sichern Sie lose Gegenstände.',
-      SEVERITY: 'Severe',
-      URGENCY: 'Immediate',
-      RESPONSETYPE: 'Alert',
-      ONSET: Date.UTC(2026, 0, 1, 0, 0, 0) / 1000,
-      EXPIRES: Date.UTC(2030, 5, 15, 20, 0, 0) / 1000,
-    }),
-    warningFeature({
-      IDENTIFIER: 'E2E-PREPARE-1',
-      EVENT: 'Vorabinformation: Regen',
-      HEADLINE: 'Schwere Gewitter möglich',
-      DESCRIPTION: 'Vorabinformation über mögliche Gewitter.',
-      INSTRUCTION: 'Informationen verfolgen.',
-      SEVERITY: 'Moderate',
-      URGENCY: 'Future',
-      RESPONSETYPE: 'Prepare',
-      ONSET: Date.UTC(2030, 5, 15, 14, 0, 0) / 1000,
-      EXPIRES: Date.UTC(2030, 5, 15, 22, 0, 0) / 1000,
-    }),
-    warningFeature({
-      IDENTIFIER: 'E2E-EXPIRED-1',
-      EVENT: 'Abgelaufene Warnung',
-      HEADLINE: 'Abgelaufen',
-      DESCRIPTION: 'Diese Warnung ist abgelaufen.',
-      INSTRUCTION: '',
-      SEVERITY: 'Minor',
-      URGENCY: 'Past',
-      RESPONSETYPE: 'Alert',
-      ONSET: Date.UTC(2026, 0, 1, 0, 0, 0) / 1000,
-      EXPIRES: Date.UTC(2026, 0, 2, 0, 0, 0) / 1000,
-    }),
-  ],
+/**
+ * RainViewer-Metadaten (`weather-maps.json`): Host + drei vergangene Frames.
+ */
+export const rainViewerMapsFixture = {
+  version: '2.0',
+  generated: FIXTURE_EPOCH_SEC,
+  host: 'https://tilecache.rainviewer.com',
+  radar: {
+    past: [
+      { time: FIXTURE_EPOCH_SEC - 1200, path: 'v2/radar/nowcast_2h/20300615/1140' },
+      { time: FIXTURE_EPOCH_SEC - 600, path: 'v2/radar/nowcast_2h/20300615/1150' },
+      { time: FIXTURE_EPOCH_SEC, path: 'v2/radar/nowcast_2h/20300615/1200' },
+    ],
+    nowcast: [],
+  },
 };
-
-export const wmsCapabilitiesXml = `<?xml version="1.0" encoding="UTF-8"?>
-<WMS_Capabilities version="1.3.0" xmlns="http://www.opengis.net/wms" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <Service><Name>WMS</Name><Title>DWD Wetterkarten</Title></Service>
-  <Capability>
-    <Layer><Title>DWD</Title>
-      <Layer><Name>dwd:Icon-eu_reg00625_fd_sl_QFF</Name><Title>Wetterlage (Druck)</Title><Style><Name>icon-eu_reg00625_fd_sl_qff_isolines</Name></Style><Dimension name="time" units="ISO8601" default="2030-06-15T00:00:00Z">2030-06-15T00:00:00Z/2030-06-16T00:00:00Z/PT3H</Dimension></Layer>
-      <Layer><Name>dwd:Icon-eu_reg00625_fd_sl_TOTPREC03H</Name><Title>Niederschlag 3 h</Title><Style><Name>icon-eu_reg00625_fd_sl_totprec03h_lawa</Name></Style><Dimension name="time" units="ISO8601" default="2030-06-15T00:00:00Z">2030-06-15T00:00:00Z/2030-06-16T00:00:00Z/PT3H</Dimension></Layer>
-      <Layer><Name>dwd:Niederschlagsradar</Name><Title>Radar</Title><Style><Name>niederschlagsradar</Name></Style><Dimension name="time" units="ISO8601" default="2030-06-15T10:00:00Z">2030-06-15T10:00:00Z/2030-06-15T12:00:00Z/PT5M</Dimension></Layer>
-      <Layer><Name>dwd:Warnungen_Gemeinden_vereinigt</Name><Title>Warnungen</Title><Style><Name>Warnungen_Landkreise</Name></Style></Layer>
-    </Layer>
-  </Capability>
-</WMS_Capabilities>`;
 
 export const mapStyleFixture = {
   version: 8,
@@ -249,8 +204,8 @@ export const mapStyleFixture = {
   ],
 };
 
-/** 1×1 transparentes PNG als Buffer für WMS-GetMap-Antworten. */
-export const transparentPngBuffer = Buffer.from(
+/** 1×1 transparentes PNG als Buffer für Radar-Kachel-Antworten. */
+export const radarPngBuffer = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
   'base64',
 );

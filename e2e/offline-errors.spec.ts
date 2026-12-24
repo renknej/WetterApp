@@ -16,17 +16,19 @@ test.describe('Fehlerbehandlung und Offline', () => {
     await expect(page.getByText('4 °C').first()).toBeVisible();
   });
 
-  test('Air Quality und Warnungen 500, Forecast 200: Kernwetter bleibt sichtbar', async ({
-    page,
-  }) => {
-    await mockApis(page, { airQualityStatus: 500, dwdWfsStatus: 500 });
+  test('Air Quality 500, Forecast 200: Kernwetter bleibt sichtbar', async ({ page }) => {
+    await mockApis(page, { airQualityStatus: 500 });
     await seedBerlin(page);
 
     await gotoWeather(page, 'geo:2867784');
     await expectWeatherLoaded(page, 'Berlin');
     await expect(page.getByRole('heading', { name: '10-Tage-Vorhersage' })).toBeVisible();
+
+    // Luftqualität wird erst im Details-Sheet angezeigt; der Fehler bleibt dort sichtbar,
+    // während das Kernwetter (Hero, Vorhersage) weiterhin steht.
+    await page.getByRole('button', { name: /AQI/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible();
     await expect(page.getByText('Luftqualität konnte nicht geladen werden.')).toBeVisible();
-    await expect(page.getByText('Warnungen konnten nicht geladen werden.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Berlin' })).toBeVisible();
   });
 

@@ -9,15 +9,17 @@ export interface WeatherGlyphProps {
   decorative?: boolean;
 }
 
-const INK = 'var(--ink)';
-const PAPER = 'var(--paper)';
-const MUTED_LINE = 'var(--muted-line)';
+// Sonne/Mond farbig; Wolken, Regen und Schnee übernehmen `currentColor`,
+// damit das Zeichen sowohl auf Verlaufs-Hero (weiße Schrift) als auch auf
+// Karten (Tinte) kontrastreich bleibt.
+const SUN = 'var(--glyph-sun)';
+const MOON = 'var(--glyph-moon)';
 
 function Sun() {
   return (
     <g>
-      <circle cx="32" cy="32" r="12" fill={INK} />
-      <g stroke="currentColor" strokeWidth="3">
+      <circle cx="32" cy="32" r="12" fill={SUN} />
+      <g stroke={SUN} strokeWidth="3">
         <line x1="32" y1="10" x2="32" y2="16" />
         <line x1="32" y1="48" x2="32" y2="54" />
         <line x1="10" y1="32" x2="16" y2="32" />
@@ -34,9 +36,9 @@ function Sun() {
 function Moon() {
   return (
     <g>
-      <circle cx="31" cy="30" r="14" fill={INK} />
-      <circle cx="39" cy="25" r="12" fill={PAPER} />
-      <circle cx="48" cy="18" r="2.5" fill={INK} />
+      <circle cx="32" cy="32" r="13" fill={MOON} />
+      <circle cx="27" cy="28" r="2.2" fill="rgba(0,0,0,0.18)" />
+      <circle cx="36" cy="36" r="1.8" fill="rgba(0,0,0,0.18)" />
     </g>
   );
 }
@@ -44,8 +46,8 @@ function Moon() {
 function SmallSun() {
   return (
     <g>
-      <circle cx="22" cy="22" r="10" fill={INK} />
-      <g stroke="currentColor" strokeWidth="3">
+      <circle cx="22" cy="22" r="10" fill={SUN} />
+      <g stroke={SUN} strokeWidth="3">
         <line x1="22" y1="6" x2="22" y2="11" />
         <line x1="36" y1="12" x2="33" y2="15" />
         <line x1="8" y1="22" x2="11" y2="22" />
@@ -59,16 +61,15 @@ function SmallSun() {
 function SmallMoon() {
   return (
     <g>
-      <circle cx="22" cy="22" r="10" fill={INK} />
-      <circle cx="27" cy="19" r="8" fill={PAPER} />
-      <circle cx="46" cy="14" r="2" fill={INK} />
+      <circle cx="22" cy="22" r="10" fill={MOON} />
+      <circle cx="18" cy="19" r="2" fill="rgba(0,0,0,0.18)" />
     </g>
   );
 }
 
-function Cloud({ fill = INK }: { fill?: string }) {
+function Cloud({ opacity = 1 }: { opacity?: number }) {
   return (
-    <g fill={fill}>
+    <g fill="currentColor" opacity={opacity}>
       <circle cx="24" cy="32" r="9" />
       <circle cx="34" cy="28" r="11" />
       <circle cx="44" cy="33" r="8" />
@@ -79,7 +80,7 @@ function Cloud({ fill = INK }: { fill?: string }) {
 
 function SmallCloud() {
   return (
-    <g fill={INK}>
+    <g fill="currentColor">
       <circle cx="34" cy="36" r="7" />
       <circle cx="42" cy="33" r="8" />
       <circle cx="49" cy="37" r="6" />
@@ -113,14 +114,13 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
     case 'cloudy':
       return (
         <g>
-          <circle cx="22" cy="30" r="9" fill={MUTED_LINE} />
-          <rect x="12" y="30" width="40" height="13" fill={MUTED_LINE} />
+          <Cloud opacity={0.4} />
           <Cloud />
         </g>
       );
     case 'fog':
       return (
-        <g fill={INK}>
+        <g fill="currentColor">
           <rect x="10" y="20" width="44" height="4" />
           <rect x="10" y="30" width="44" height="4" />
           <rect x="10" y="40" width="44" height="4" />
@@ -145,7 +145,7 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
         <g>
           <Cloud />
           <PrecipLines y1={48} y2={53} />
-          <g fill={INK}>
+          <g fill="currentColor">
             <circle cx="22" cy="57" r="1.8" />
             <circle cx="32" cy="57" r="1.8" />
             <circle cx="42" cy="57" r="1.8" />
@@ -156,7 +156,7 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
       return (
         <g>
           <Cloud />
-          <g fill={INK}>
+          <g fill="currentColor">
             <circle cx="22" cy="51" r="2.5" />
             <circle cx="32" cy="48" r="2.5" />
             <circle cx="42" cy="51" r="2.5" />
@@ -176,12 +176,12 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
       return (
         <g>
           <Cloud />
-          <polygon points="34,44 26,55 32,55 28,60 42,47 35,47 40,44" fill={INK} />
+          <polygon points="34,44 26,55 32,55 28,60 42,47 35,47 40,44" fill={SUN} />
         </g>
       );
     case 'unknown':
     default:
-      return <Cloud fill={MUTED_LINE} />;
+      return <Cloud opacity={0.55} />;
   }
 }
 

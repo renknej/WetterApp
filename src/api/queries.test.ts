@@ -50,12 +50,11 @@ describe('queryKeys', () => {
     expect(queryKeys.ensemble(52.52, 13.405)).toEqual(['ensemble', 52.52, 13.405]);
     expect(queryKeys.air(52.52, 13.405)).toEqual(['air', 52.52, 13.405]);
     expect(queryKeys.pollen(52.52, 13.405)).toEqual(['pollen', 52.52, 13.405]);
-    expect(queryKeys.alerts(52.52, 13.405)).toEqual(['alerts', 52.52, 13.405]);
   });
 
-  it('baut geocode- und wms-caps-Keys', () => {
+  it('baut geocode- und Radar-Keys', () => {
     expect(queryKeys.geocode('Berlin')).toEqual(['geocode', 'Berlin']);
-    expect(queryKeys.wmsCaps('dwd:Warnungen')).toEqual(['wms-caps', 'dwd:Warnungen']);
+    expect(queryKeys.radar()).toEqual(['radar', 'maps']);
   });
 });
 

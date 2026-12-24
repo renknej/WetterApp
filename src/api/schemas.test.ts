@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { ensembleResponseSchema, forecastResponseSchema, geocodingResponseSchema } from './schemas';
-import { ensembleFixture, forecastFixture, geocodingFixture } from '../test/fixtures';
+import {
+  ensembleResponseSchema,
+  forecastResponseSchema,
+  geocodingResponseSchema,
+  rainViewerMapsSchema,
+} from './schemas';
+import {
+  ensembleFixture,
+  forecastFixture,
+  geocodingFixture,
+  rainViewerMapsFixture,
+} from '../test/fixtures';
 
 describe('Schemas', () => {
   it('akzeptiert gültige Fixtures und zusätzliche Felder', () => {
@@ -29,5 +39,22 @@ describe('Schemas', () => {
 
   it('erlaubt fehlendes results beim Geocoding', () => {
     expect(geocodingResponseSchema.parse({}).results).toBeUndefined();
+  });
+
+  it('parst RainViewer-Metadaten mit Past- und Nowcast-Frames', () => {
+    const parsed = rainViewerMapsSchema.parse(rainViewerMapsFixture);
+    expect(parsed.host).toBe('https://tilecache.rainviewer.com');
+    expect(parsed.radar.past).toHaveLength(3);
+    expect(parsed.radar.nowcast).toEqual([]);
+  });
+
+  it('füllt fehlende RainViewer-Frame-Listen mit leerem Array', () => {
+    const parsed = rainViewerMapsSchema.parse({ host: 'https://example.com', radar: {} });
+    expect(parsed.radar.past).toEqual([]);
+    expect(parsed.radar.nowcast).toEqual([]);
+  });
+
+  it('lehnt RainViewer-Antworten ohne host ab', () => {
+    expect(() => rainViewerMapsSchema.parse({ radar: {} })).toThrow();
   });
 });

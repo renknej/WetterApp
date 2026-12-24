@@ -140,7 +140,7 @@ describe('SettingsPage', () => {
     expect(loadSettings().hour12).toBe(true);
 
     await user.click(screen.getByRole('link', { name: 'Wetter' }));
-    expect(await screen.findByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
     expect((await screen.findAllByText(/AM|PM/)).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
   });
 });

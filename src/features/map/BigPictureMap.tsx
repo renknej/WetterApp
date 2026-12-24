@@ -1,10 +1,9 @@
 /**
- * BigPictureMap – Wetterlage-Karte mit MapLibre (nur hier dynamisch geladen).
+ * BigPictureMap – Radarkarte mit MapLibre (nur hier dynamisch geladen).
  *
- * Basiskarte: OpenFreeMap-Style, monochrom gefärbt. Wetter-Layer: DWD-WMS
- * als Rasterquellen mit `{bbox-epsg-3857}`-Platzhalter und `time` aus
- * `frameTimeSec`; Zeitwechsel aktualisiert die Quellen per `setTiles`,
- * ohne die Karte neu zu erzeugen.
+ * Basiskarte: farbiger OpenFreeMap-Style (`liberty`/`dark`). Radar:
+ * RainViewer als Rasterquelle mit `{z}/{x}/{y}`-Template; ein Frame-Wechsel
+ * aktualisiert die Quelle per `setTiles`, ohne die Karte neu zu erzeugen.
  */
 
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -15,14 +14,14 @@ import './BigPictureMap.css';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 import { useEffect, useRef, useState } from 'react';
-import type { MapLayer } from './layers';
+import { buildRainViewerTileTemplate } from '../../api/endpoints';
 import { fetchBasemapStyle } from './mapStyle';
-import { buildWmsGetMapUrl } from './wms';
 import { supportsWebGL2 } from './webgl';
 
 export interface BigPictureMapProps {
-  layer: MapLayer;
-  frameTimeSec: number | null;
+  host: string;
+  /** Pfad des aktuellen Radar-Frames; `null` → nur Basiskarte ohne Radar. */
+  path: string | null;
   place: { name: string; latitude: number; longitude: number };
   dark: boolean;
   onLayerError?: (message: string) => void;
@@ -33,31 +32,13 @@ type MapLibreModule = typeof import('maplibre-gl');
 type MapInstance = InstanceType<MapLibreModule['Map']>;
 type SourceLike = { setTiles?: (urls: string[]) => void };
 
-interface WmsSourceEntry {
-  id: string;
-  wmsLayer: string;
-  style: string;
-}
-
-function buildWmsTileUrl(
-  entry: { wmsLayer: string; style: string },
-  timeSec: number | null,
-): string {
-  // Platzhalter-BBox: MapLibre ersetzt `{bbox-epsg-3857}` pro Tile.
-  const base = buildWmsGetMapUrl({
-    wmsLayer: entry.wmsLayer,
-    style: entry.style,
-    bbox3857: [0, 0, 1, 1],
-    width: 512,
-    height: 512,
-    timeSec: timeSec ?? undefined,
-  });
-  return base.replace(/([?&])bbox=[^&]*/, '$1bbox={bbox-epsg-3857}');
-}
+const RADAR_SOURCE_ID = 'rainviewer-radar';
+const RADAR_LAYER_ID = 'rainviewer-radar-layer';
+const RADAR_MAXZOOM = 10;
 
 export default function BigPictureMap({
-  layer,
-  frameTimeSec,
+  host,
+  path,
   place,
   dark,
   onLayerError,
@@ -65,34 +46,34 @@ export default function BigPictureMap({
 }: BigPictureMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapInstance | null>(null);
-  const wmsSourcesRef = useRef<WmsSourceEntry[]>([]);
+  const radarAddedRef = useRef(false);
   const readyRef = useRef(false);
-  const frameTimeRef = useRef(frameTimeSec);
+  const pathRef = useRef(path);
   const errorReportedRef = useRef(false);
-  const propsRef = useRef({ layer, dark, place, onLayerError, onReady });
-  // Fehlgeschlagener Init-Lauf je (Layer, Theme): Hint nur für den aktuellen Lauf.
+  const propsRef = useRef({ host, dark, place, onLayerError, onReady });
+  // Fehlgeschlagener Init-Lauf je (Host, Theme): Hinweis nur für den aktuellen Lauf.
   const [failedRunKey, setFailedRunKey] = useState<string | null>(null);
-  const runKey = `${layer.id}:${dark}`;
+  const runKey = `${host}:${dark}`;
   const initFailed = failedRunKey === runKey;
 
   // Aktuelle Props für die asynchronen Callbacks (kein Ref-Zugriff im Render).
   useEffect(() => {
-    frameTimeRef.current = frameTimeSec;
-    propsRef.current = { layer, dark, place, onLayerError, onReady };
+    pathRef.current = path;
+    propsRef.current = { host, dark, place, onLayerError, onReady };
   });
 
   useEffect(() => {
     let cancelled = false;
     const abortController = new AbortController();
     readyRef.current = false;
+    radarAddedRef.current = false;
     errorReportedRef.current = false;
-    const currentLayer = propsRef.current.layer;
+    const currentHost = propsRef.current.host;
     const currentDark = propsRef.current.dark;
 
     const failInit = (): void => {
       if (cancelled) return;
       setFailedRunKey(runKey);
-      propsRef.current.onLayerError?.('Karte konnte nicht geladen werden.');
     };
 
     const init = async (): Promise<void> => {
@@ -127,40 +108,35 @@ export default function BigPictureMap({
       map.on('error', () => {
         if (!errorReportedRef.current) {
           errorReportedRef.current = true;
-          propsRef.current.onLayerError?.('Layer derzeit nicht verfügbar');
+          propsRef.current.onLayerError?.('Radar derzeit nicht verfügbar');
         }
       });
 
-      const addWmsLayers = (): void => {
-        if (cancelled || readyRef.current || !mapRef.current) return;
-        try {
-          const entries: WmsSourceEntry[] = currentLayer.wmsLayers.map((entry, index) => ({
-            id: `wms-${index}`,
-            wmsLayer: entry.layer,
-            style: entry.style,
-          }));
-          wmsSourcesRef.current = entries;
-          for (const entry of entries) {
-            map.addSource(entry.id, {
+      const addRadar = (): void => {
+        if (cancelled || radarAddedRef.current || !mapRef.current) return;
+        const currentPath = pathRef.current;
+        if (currentPath) {
+          try {
+            map.addSource(RADAR_SOURCE_ID, {
               type: 'raster',
-              tiles: [buildWmsTileUrl(entry, frameTimeRef.current)],
-              tileSize: 512,
-              maxzoom: currentLayer.maxZoom,
+              tiles: [buildRainViewerTileTemplate(currentHost, currentPath)],
+              tileSize: 256,
+              maxzoom: RADAR_MAXZOOM,
             });
             map.addLayer({
-              id: `wms-layer-${entry.id}`,
+              id: RADAR_LAYER_ID,
               type: 'raster',
-              source: entry.id,
+              source: RADAR_SOURCE_ID,
               paint: {
-                'raster-saturation': -1,
-                'raster-contrast': 0.15,
                 'raster-opacity': 0.75,
+                'raster-fade-duration': 300,
               },
             });
+            radarAddedRef.current = true;
+          } catch {
+            failInit();
+            return;
           }
-        } catch {
-          failInit();
-          return;
         }
 
         // Marker nur, wenn der Ort gültige Koordinaten hat; ein Marker-
@@ -191,9 +167,9 @@ export default function BigPictureMap({
         typeof (map as unknown as { loaded?: () => boolean }).loaded === 'function' &&
         (map as unknown as { loaded: () => boolean }).loaded()
       ) {
-        addWmsLayers();
+        addRadar();
       } else {
-        map.once('load', addWmsLayers);
+        map.once('load', addRadar);
       }
     };
 
@@ -205,26 +181,26 @@ export default function BigPictureMap({
       cancelled = true;
       abortController.abort();
       readyRef.current = false;
-      wmsSourcesRef.current = [];
+      radarAddedRef.current = false;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
       }
     };
-    // Nur bei Layer-/Themenwechsel neu initialisieren; frameTimeSec wird
-    // über frameTimeRef bzw. den separaten setTiles-Effekt gehandhabt.
-  }, [layer, dark, runKey]);
+    // Nur bei Host-/Themenwechsel neu initialisieren; `path` wird über
+    // pathRef bzw. den separaten setTiles-Effekt gehandhabt.
+  }, [host, dark, runKey]);
 
-  // Zeitwechsel: Quellen mit neuer `time` aktualisieren, ohne Karte neu zu bauen.
+  // Frame-Wechsel: Radar-Quelle mit neuem `path` aktualisieren, ohne die
+  // Karte neu zu bauen.
   useEffect(() => {
-    if (!readyRef.current || !mapRef.current) return;
-    for (const entry of wmsSourcesRef.current) {
-      const source = mapRef.current.getSource(entry.id) as unknown as SourceLike | undefined;
-      if (source && typeof source.setTiles === 'function') {
-        source.setTiles([buildWmsTileUrl(entry, frameTimeSec)]);
-      }
+    if (!readyRef.current || !mapRef.current || !radarAddedRef.current) return;
+    if (!path) return;
+    const source = mapRef.current.getSource(RADAR_SOURCE_ID) as unknown as SourceLike | undefined;
+    if (source && typeof source.setTiles === 'function') {
+      source.setTiles([buildRainViewerTileTemplate(host, path)]);
     }
-  }, [frameTimeSec]);
+  }, [path, host]);
 
   return (
     <div

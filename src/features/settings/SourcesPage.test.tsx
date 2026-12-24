@@ -38,13 +38,13 @@ describe('SourcesPage', () => {
 
     expect(screen.getAllByText(/Open-Meteo/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/CC BY 4\.0/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Deutscher Wetterdienst \(DWD\)/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/CAMS/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/RainViewer/).length).toBeGreaterThan(0);
     expect(
       screen.getByText('OpenFreeMap © OpenMapTiles · Data from OpenStreetMap'),
     ).toBeInTheDocument();
     expect(screen.getByText(/Data from OpenStreetMap/)).toBeInTheDocument();
-    expect(screen.getByText(/SIL Open Font License/)).toBeInTheDocument();
+    expect(screen.getByText('Amtliche Wetterwarnungen sind derzeit nicht integriert.')).toBeInTheDocument();
     expect(screen.getByText(/keine Cookies/)).toBeInTheDocument();
     expect(screen.getByText(/kein Tracking/)).toBeInTheDocument();
 
@@ -69,13 +69,11 @@ describe('SourcesPage', () => {
       expect(text).toContain(provider);
     }
     expect(text).toContain('Wetterdaten von Open-Meteo.com');
-    expect(text).toContain('WFS');
-    expect(text).toContain('WMS');
+    expect(text).toContain('system-ui');
     expect(text).toContain('15-Minuten');
     expect(text).toContain('keine Google-Fonts');
-    expect(text).toContain('public/fonts/OFL-Jost.txt');
     expect(text).toContain('Open-Meteo (Forecast, Ensemble, Geocoding, Air Quality)');
-    expect(text).toContain('DWD (WFS, WMS)');
+    expect(text).toContain('RainViewer (Regenradar)');
     expect(text).toContain('OpenFreeMap (Style/Tiles)');
   });
 
@@ -83,10 +81,7 @@ describe('SourcesPage', () => {
     render(<SourcesPage />);
 
     expectExternalLink('Wetterdaten von Open-Meteo.com', 'https://open-meteo.com/');
-    expectExternalLink(
-      'Deutscher Wetterdienst (DWD), CC BY 4.0',
-      'https://www.dwd.de/DE/leistungen/opendata/opendata_node.html',
-    );
+    expectExternalLink('Regenradar von RainViewer', 'https://www.rainviewer.com/');
     expectExternalLink(
       'OpenFreeMap © OpenMapTiles · Data from OpenStreetMap',
       'https://openfreemap.org/',
@@ -112,14 +107,13 @@ describe('SourcesPage', () => {
       'Open-Meteo',
       'CC BY 4.0',
       'CC BY-SA 4.0',
-      'Deutscher Wetterdienst (DWD)',
       'CAMS',
       'Copernicus',
       'OpenFreeMap',
       'OpenMapTiles',
       'OpenStreetMap',
-      'Jost',
-      'SIL Open Font License',
+      'RainViewer',
+      'Amtliche Wetterwarnungen sind derzeit nicht integriert',
     ]) {
       expect(content).toContain(expected);
     }

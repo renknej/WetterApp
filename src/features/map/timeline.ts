@@ -1,10 +1,6 @@
 /**
- * Zeitleisten-Berechnung für WMS-Layer: Zeiten auf das gewählte Raster
- * snappen, Schnittmenge über alle beteiligten Layer bilden und bei mehr
- * als `maxFrames` ein Fenster um „jetzt" bilden.
+ * Zeitleisten-Helfer für Karten-Frames (Epoch-Sekunden).
  */
-
-import type { WmsLayerMeta } from './capabilities';
 
 /** Rundet `timeSec` auf das Raster von `stepMinutes` Minuten; bei Schritt ≤ 0 unverändert. */
 export function snapToStep(timeSec: number, stepMinutes: number): number {
@@ -29,47 +25,7 @@ export function nearestFrameIndex(times: number[], nowMs: number): number {
   return bestIndex;
 }
 
-/** Alias für die UI („Jetzt"-Button): nächstliegender Frame zu `nowMs`. */
+/** Alias für die UI („Jetzt“-Button): nächstliegender Frame zu `nowMs`. */
 export function findNearestIndex(times: number[], nowMs: number): number {
   return nearestFrameIndex(times, nowMs);
-}
-
-/**
- * Berechnet die gemeinsamen, gesnappten Zeitschritte aller beteiligten Layer.
- *
- * - Metas mit leeren `times` werden ignoriert; Listen ohne nutzbare Zeiten
- *   nehmen nicht an der Schnittmenge teil. Ganz ohne Zeiten → `[]`.
- * - `maxFrames < 1` → `[]`. Bei mehr Treffern als `maxFrames`: Fenster um
- *   „jetzt" (`nearestFrameIndex`, ein Schritt davor bis maximal `maxFrames`).
- */
-export function computeTimeline(
-  metasPerLayer: WmsLayerMeta[][],
-  stepMinutes: number,
-  nowMs: number,
-  maxFrames = 24,
-): number[] {
-  if (maxFrames < 1) return [];
-
-  const perLayerSets: Set<number>[] = [];
-  for (const metas of metasPerLayer) {
-    const snapped = new Set<number>();
-    for (const meta of metas) {
-      if (!meta.times || meta.times.length === 0) continue;
-      for (const timeSec of meta.times) {
-        snapped.add(snapToStep(timeSec, stepMinutes));
-      }
-    }
-    if (snapped.size > 0) perLayerSets.push(snapped);
-  }
-  if (perLayerSets.length === 0) return [];
-
-  const intersection = [...perLayerSets[0]]
-    .filter((timeSec) => perLayerSets.every((set) => set.has(timeSec)))
-    .sort((a, b) => a - b);
-
-  if (intersection.length <= maxFrames) return intersection;
-
-  const idx = nearestFrameIndex(intersection, nowMs);
-  const start = Math.min(Math.max(0, idx - 1), intersection.length - maxFrames);
-  return intersection.slice(start, start + maxFrames);
 }

@@ -9,8 +9,16 @@ function readStyleFile(name: string): string {
 
 const HEX_PATTERN = /#[0-9a-fA-F]{3,8}\b/;
 
-const LIGHT_HEXES = ['#FFFFFF', '#F8F9FA', '#1A1A1A', '#6C757D', '#DEE2E6', '#CCC', '#ADB5BD'];
-const DARK_HEXES = ['#11110F', '#1A1A17', '#F2EFE6', '#B8B3A8', '#2C2B27', '#5A574F'];
+const LIGHT_HEXES = [
+  '#E8EAED',
+  '#FFFFFF',
+  '#202124',
+  '#5F6368',
+  '#DADCE0',
+  '#BDC1C6',
+  '#1A73E8',
+];
+const DARK_HEXES = ['#202124', '#303134', '#E8EAED', '#9AA0A6', '#3C4043', '#5F6368', '#8AB4F8'];
 
 describe('Design-Tokens', () => {
   it('tokens.css enthält alle hellen und dunklen Hex-Werte', () => {
@@ -26,8 +34,17 @@ describe('Design-Tokens', () => {
   it('tokens.css definiert die Kern-Farb-Tokens', () => {
     const tokens = readStyleFile('tokens.css');
 
-    for (const token of ['--paper', '--ink', '--fog', '--line']) {
+    for (const token of ['--paper', '--ink', '--fog', '--line', '--accent']) {
       expect(tokens, `fehlt: ${token}`).toContain(token);
+    }
+  });
+
+  it('tokens.css definiert Hero-Verläufe je Kategorie und Tageszeit', () => {
+    const tokens = readStyleFile('tokens.css');
+
+    for (const name of ['clear', 'cloudy', 'rain', 'snow', 'thunderstorm']) {
+      expect(tokens, `fehlt: --grad-${name}-day`).toContain(`--grad-${name}-day`);
+      expect(tokens, `fehlt: --grad-${name}-night`).toContain(`--grad-${name}-night`);
     }
   });
 
@@ -46,12 +63,10 @@ describe('Design-Tokens', () => {
     expect(globalCss).toContain(':focus-visible');
   });
 
-  it('global.css deklariert Jost Variable selbst gehostet', () => {
+  it('global.css lädt keine externe Schrift (system-ui)', () => {
     const globalCss = readStyleFile('global.css');
 
-    expect(globalCss).toContain('@font-face');
-    expect(globalCss).toContain('Jost Variable');
-    expect(globalCss).toContain('../assets/fonts/jost-latin-wght.woff2');
-    expect(globalCss).toContain('font-display: swap');
+    expect(globalCss).not.toContain('@font-face');
+    expect(globalCss).not.toContain('Jost');
   });
 });

@@ -1,47 +1,42 @@
 import { expect, test } from '@playwright/test';
 import { hashUrl, mockApis, seedBerlin } from './helpers';
 
-test.describe('Großes Wetterbild', () => {
+test.describe('Regenradar', () => {
   test.beforeEach(async ({ page }) => {
     await mockApis(page);
     await seedBerlin(page);
   });
 
-  test('Wetterlage: Chips, Legende, Attributionen, Karte oder Fallback', async ({ page }) => {
-    await page.goto(hashUrl('/karte/lage'));
-    await expect(page.getByRole('heading', { name: 'Großes Wetterbild' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Wetterlage/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Radar \(Deutschland\)/ })).toBeVisible();
-    await expect(page.getByText('OpenFreeMap')).toBeVisible();
-    await expect(page.getByText('Deutscher Wetterdienst (DWD), CC BY 4.0').first()).toBeVisible();
+  test('zeigt Radar, Zeitleiste und Quellenhinweise', async ({ page }) => {
+    await page.goto(hashUrl('/karte'));
+    await expect(page.getByRole('heading', { name: 'Regenradar' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Jetzt' })).toBeVisible();
+    await expect(
+      page.getByText('OpenFreeMap © OpenMapTiles · Data from OpenStreetMap'),
+    ).toBeVisible();
+    await expect(page.getByText('Regenradar: RainViewer').first()).toBeVisible();
 
-    const legendButton = page.getByRole('button', { name: 'Legende' });
-    await legendButton.click();
-    await expect(legendButton).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByText('Isobaren (Bodendruck, hPa)')).toBeVisible();
-    await expect(page.getByText('Niederschlag 3 h (mm)')).toBeVisible();
-
+    // Karte (Canvas) oder Fallback (ohne WebGL2) wird gerendert.
     await expect
-      .poll(async () =>
-        page.locator('canvas, img[alt^="Wetterkarte:"]').count(),
-      )
+      .poll(async () => page.locator('canvas, [data-testid="map-fallback"]').count())
       .toBeGreaterThan(0);
   });
 
-  test('Radar: URL, Deutschland-Hinweis, Jetzt-Button, kein Auto-Play', async ({ page }) => {
+  test('leitet /karte/:layer auf /karte um', async ({ page }) => {
     await page.goto(hashUrl('/karte/lage'));
-    await expect(page.getByRole('heading', { name: 'Großes Wetterbild' })).toBeVisible();
+    await expect(page).toHaveURL(/#\/karte$/);
+    await expect(page.getByRole('heading', { name: 'Regenradar' })).toBeVisible();
+  });
 
-    await page.getByRole('button', { name: /Radar \(Deutschland\)/ }).click();
-    await expect(page).toHaveURL(/#\/karte\/radar/);
+  test('kein Auto-Play und keine DWD-Anfragen', async ({ page }) => {
+    const dwdRequests: string[] = [];
+    await page.route('https://maps.dwd.de/**', (route) => {
+      dwdRequests.push(route.request().url());
+      return route.abort();
+    });
 
-    const legendButton = page.getByRole('button', { name: 'Legende' });
-    if ((await legendButton.getAttribute('aria-expanded')) !== 'true') {
-      await legendButton.click();
-    }
-    await expect(page.getByText('Nur für Deutschland verfügbar')).toBeVisible();
-
-    await expect(page.getByRole('button', { name: 'Jetzt' })).toBeVisible();
+    await page.goto(hashUrl('/karte'));
+    await expect(page.getByRole('heading', { name: 'Regenradar' })).toBeVisible();
 
     const playButton = page.getByRole('button', { name: 'Abspielen' });
     if (await playButton.isVisible().catch(() => false)) {
@@ -49,5 +44,7 @@ test.describe('Großes Wetterbild', () => {
       await page.waitForTimeout(1500);
       await expect(playButton).toHaveAttribute('aria-pressed', 'false');
     }
+
+    expect(dwdRequests).toHaveLength(0);
   });
 });

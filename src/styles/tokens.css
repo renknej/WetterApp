@@ -1,19 +1,20 @@
 :root {
-  /* Farbwerte (hell) – einzige Hex-Farbwerte des Projekts stehen in dieser Datei. */
-  --paper: #ffffff;
-  --surface: #f8f9fa;
-  --ink: #1a1a1a;
-  --graphite: #6c757d;
-  --fog: #dee2e6;
-  --line: #ccc;
-  --muted-line: #adb5bd;
+  /* Farbrollen (hell) – einzige Hex-Farbwerte des Projekts (plus mapStyle.ts). */
+  --paper: #e8eaed;
+  --surface: #ffffff;
+  --ink: #202124;
+  --graphite: #5f6368;
+  --fog: #dadce0;
+  --line: #dadce0;
+  --muted-line: #bdc1c6;
+  --accent: #1a73e8;
 
   /* Typografie */
-  --font-display: 'Jost Variable', 'Jost', system-ui, sans-serif;
+  --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --text-hero: clamp(5.5rem, 22vw, 13rem);
-  --text-section: clamp(1.75rem, 4vw, 3rem);
+  --text-hero: clamp(4rem, 24vw, 7rem);
+  --text-section: clamp(1.5rem, 5vw, 2rem);
   --text-label: 0.75rem;
 
   /* Abstände (4px-Raster) */
@@ -27,34 +28,87 @@
   --space-8: 64px;
 
   /* Form, Ziele und Linien */
-  --radius: 2px;
+  --radius: 24px;
+  --radius-lg: 28px;
+  --radius-sm: 16px;
+  --radius-pill: 999px;
   --tap-target: 44px;
-  --border-section: 2px solid var(--line);
-  --focus-ring: 2px solid var(--line);
+  --border-section: 1px solid var(--line);
+  --focus-ring: 3px solid var(--accent);
+
+  /* Schatten */
+  --shadow-card: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  --shadow-sheet: 0 -4px 16px rgba(60, 64, 67, 0.25);
 
   /* Übergänge */
   --transition-fast: 120ms;
   --transition-mid: 240ms;
+
+  /* Hero-Verläufe (Tag/Nacht je Wetterkategorie) */
+  --grad-clear-day: linear-gradient(180deg, #4a90d9 0%, #7fb8e6 100%);
+  --grad-clear-night: linear-gradient(180deg, #0b1d3a 0%, #1f3a5f 100%);
+  --grad-cloudy-day: linear-gradient(180deg, #8495a6 0%, #aab8c4 100%);
+  --grad-cloudy-night: linear-gradient(180deg, #2c3540 0%, #4a5560 100%);
+  --grad-rain-day: linear-gradient(180deg, #6d8296 0%, #94a7b8 100%);
+  --grad-rain-night: linear-gradient(180deg, #26303b 0%, #3e4c59 100%);
+  --grad-snow-day: linear-gradient(180deg, #9fb2bd 0%, #c6d3da 100%);
+  --grad-snow-night: linear-gradient(180deg, #33404a 0%, #56636d 100%);
+  --grad-thunderstorm-day: linear-gradient(180deg, #5c6a7a 0%, #8492a2 100%);
+  --grad-thunderstorm-night: linear-gradient(180deg, #1f2732 0%, #39434f 100%);
+
+  /* Wetter-Illustration */
+  --glyph-sun: #f6b93b;
+  --glyph-moon: #f1c40f;
 }
 
 [data-theme='dark'] {
-  --paper: #11110f;
-  --surface: #1a1a17;
-  --ink: #f2efe6;
-  --graphite: #b8b3a8;
-  --fog: #2c2b27;
-  --line: #f2efe6;
-  --muted-line: #5a574f;
+  --paper: #202124;
+  --surface: #303134;
+  --ink: #e8eaed;
+  --graphite: #9aa0a6;
+  --fog: #3c4043;
+  --line: #5f6368;
+  --muted-line: #5f6368;
+  --accent: #8ab4f8;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.3);
+  --shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.5);
+
+  --grad-clear-day: linear-gradient(180deg, #2a5a94 0%, #4a7fb8 100%);
+  --grad-clear-night: linear-gradient(180deg, #081425 0%, #16283f 100%);
+  --grad-cloudy-day: linear-gradient(180deg, #3c4854 0%, #56626e 100%);
+  --grad-cloudy-night: linear-gradient(180deg, #1f2730 0%, #343e48 100%);
+  --grad-rain-day: linear-gradient(180deg, #33424f 0%, #4d5c6a 100%);
+  --grad-rain-night: linear-gradient(180deg, #1b232c 0%, #2c3842 100%);
+  --grad-snow-day: linear-gradient(180deg, #46545e 0%, #66737d 100%);
+  --grad-snow-night: linear-gradient(180deg, #242e37 0%, #3d4852 100%);
+  --grad-thunderstorm-day: linear-gradient(180deg, #2f3b48 0%, #48566a 100%);
+  --grad-thunderstorm-night: linear-gradient(180deg, #161c24 0%, #28303c 100%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #11110f;
-    --surface: #1a1a17;
-    --ink: #f2efe6;
-    --graphite: #b8b3a8;
-    --fog: #2c2b27;
-    --line: #f2efe6;
-    --muted-line: #5a574f;
+    --paper: #202124;
+    --surface: #303134;
+    --ink: #e8eaed;
+    --graphite: #9aa0a6;
+    --fog: #3c4043;
+    --line: #5f6368;
+    --muted-line: #5f6368;
+    --accent: #8ab4f8;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.3);
+    --shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.5);
+
+    --grad-clear-day: linear-gradient(180deg, #2a5a94 0%, #4a7fb8 100%);
+    --grad-clear-night: linear-gradient(180deg, #081425 0%, #16283f 100%);
+    --grad-cloudy-day: linear-gradient(180deg, #3c4854 0%, #56626e 100%);
+    --grad-cloudy-night: linear-gradient(180deg, #1f2730 0%, #343e48 100%);
+    --grad-rain-day: linear-gradient(180deg, #33424f 0%, #4d5c6a 100%);
+    --grad-rain-night: linear-gradient(180deg, #1b232c 0%, #2c3842 100%);
+    --grad-snow-day: linear-gradient(180deg, #46545e 0%, #66737d 100%);
+    --grad-snow-night: linear-gradient(180deg, #242e37 0%, #3d4852 100%);
+    --grad-thunderstorm-day: linear-gradient(180deg, #2f3b48 0%, #48566a 100%);
+    --grad-thunderstorm-night: linear-gradient(180deg, #161c24 0%, #28303c 100%);
   }
 }

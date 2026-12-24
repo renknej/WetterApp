@@ -200,20 +200,28 @@ export const pollenResponseSchema = z
 
 export type PollenResponse = z.infer<typeof pollenResponseSchema>;
 
-const dwdWarningFeatureSchema = z
+const rainViewerFrameSchema = z
   .object({
-    properties: z.record(z.string(), z.unknown()).nullable().optional(),
+    time: z.number(),
+    path: z.string(),
   })
   .passthrough();
 
-export const dwdWarningsResponseSchema = z
+export const rainViewerMapsSchema = z
   .object({
-    type: z.literal('FeatureCollection').optional(),
-    features: z.array(dwdWarningFeatureSchema),
+    version: z.string().optional(),
+    generated: z.number().optional(),
+    host: z.string(),
+    radar: z
+      .object({
+        past: z.array(rainViewerFrameSchema).default([]),
+        nowcast: z.array(rainViewerFrameSchema).default([]),
+      })
+      .passthrough(),
   })
   .passthrough();
 
-export type DwdWarningsResponse = z.infer<typeof dwdWarningsResponseSchema>;
+export type RainViewerMapsResponse = z.infer<typeof rainViewerMapsSchema>;
 
 // Aliase für Kompatibilität mit dem Schritt-Auftrag.
 export const ForecastSchema = forecastResponseSchema;
@@ -221,4 +229,4 @@ export const EnsembleSchema = ensembleResponseSchema;
 export const GeocodingSchema = geocodingResponseSchema;
 export const AirQualitySchema = airQualityResponseSchema;
 export const PollenSchema = pollenResponseSchema;
-export const DwdWarningsSchema = dwdWarningsResponseSchema;
+export const RainViewerSchema = rainViewerMapsSchema;

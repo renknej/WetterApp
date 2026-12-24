@@ -2,9 +2,9 @@
  * Zentrale API-Endpunkte.
  *
  * Basis-URLs sind per Build-Umgebungsvariablen überschreibbar
- * (`VITE_*_BASE_URL` bzw. `VITE_DWD_*_URL`, `VITE_MAP_STYLE_URL`),
- * ohne dass Feature-Code geändert werden muss. Koordinaten werden
- * in Query-URLs immer mit 4 Nachkommastellen geschrieben.
+ * (`VITE_*_BASE_URL` bzw. `VITE_RAINVIEWER_URL`, `VITE_MAP_STYLE_URL`,
+ * `VITE_MAP_STYLE_DARK_URL`), ohne dass Feature-Code geändert werden muss.
+ * Koordinaten werden in Query-URLs immer mit 4 Nachkommastellen geschrieben.
  */
 
 export const FORECAST_BASE_URL: string =
@@ -29,14 +29,15 @@ export const AIR_QUALITY_BASE_URL: string =
   import.meta.env.VITE_AIR_QUALITY_BASE_URL ??
   'https://air-quality-api.open-meteo.com/v1/air-quality';
 
-export const DWD_WFS_URL: string =
-  import.meta.env.VITE_DWD_WFS_URL ?? 'https://maps.dwd.de/geoserver/ows';
+export const RAINVIEWER_MAPS_URL: string =
+  import.meta.env.VITE_RAINVIEWER_URL ?? 'https://api.rainviewer.com/public/weather-maps.json';
 
-export const DWD_WMS_URL: string =
-  import.meta.env.VITE_DWD_WMS_URL ?? 'https://maps.dwd.de/geoserver/dwd/wms';
-
+/** Farbe Basiskarte (OpenFreeMap) und dunkle Variante. */
 export const MAP_STYLE_URL: string =
-  import.meta.env.VITE_MAP_STYLE_URL ?? 'https://tiles.openfreemap.org/styles/positron';
+  import.meta.env.VITE_MAP_STYLE_URL ?? 'https://tiles.openfreemap.org/styles/liberty';
+
+export const MAP_STYLE_DARK_URL: string =
+  import.meta.env.VITE_MAP_STYLE_DARK_URL ?? 'https://tiles.openfreemap.org/styles/dark';
 
 export const BASE_URLS = {
   forecast: FORECAST_BASE_URL,
@@ -44,9 +45,9 @@ export const BASE_URLS = {
   geocoding: GEOCODING_BASE_URL,
   reverseGeocoding: REVERSE_GEOCODING_BASE_URL,
   airQuality: AIR_QUALITY_BASE_URL,
-  dwdWfs: DWD_WFS_URL,
-  dwdWms: DWD_WMS_URL,
+  rainViewer: RAINVIEWER_MAPS_URL,
   mapStyle: MAP_STYLE_URL,
+  mapStyleDark: MAP_STYLE_DARK_URL,
 } as const;
 
 /** Koordinaten für Query-URLs mit 4 Nachkommastellen formatieren. */
@@ -227,83 +228,53 @@ export function buildPollenUrl(latitude: number, longitude: number): string {
 
 export const pollenUrl = buildPollenUrl;
 
-export interface DwdWfsOptions {
-  typeName?: string;
-  typeNames?: string;
-  count?: number;
-  startPosition?: number;
-  bbox?: string;
-  cqlFilter?: string;
+export interface RainViewerTileOptions {
+  color?: number;
+  smooth?: number;
+  snow?: number;
 }
 
-/** DWD-WFS-URL für Warnungen (`dwd:Warnungen_Gemeinden_vereinigt`, GeoJSON). */
-export function buildDwdWfsUrl(options: DwdWfsOptions = {}): string {
-  const params: Record<string, string> = {
-    service: 'WFS',
-    version: '2.0.0',
-    request: 'GetFeature',
-    outputFormat: 'application/json',
-  };
-  if (options.typeNames !== undefined) {
-    params.typeNames = options.typeNames;
-  } else {
-    params.typeName = options.typeName ?? 'dwd:Warnungen_Gemeinden_vereinigt';
-  }
-  if (options.count !== undefined) params.count = String(options.count);
-  if (options.startPosition !== undefined) params.startPosition = String(options.startPosition);
-  if (options.bbox !== undefined) params.bbox = options.bbox;
-  if (options.cqlFilter !== undefined) params.CQL_FILTER = options.cqlFilter;
-  return withQuery(DWD_WFS_URL, params);
+/**
+ * RainViewer-Radar-Kachel-Template für MapLibre-Rasterquellen (`{z}/{x}/{y}`).
+ * `host` und `path` stammen aus den Metadaten von `weather-maps.json`; nur
+ * gelieferte Frames werden angefragt.
+ */
+export function buildRainViewerTileTemplate(
+  host: string,
+  path: string,
+  options: RainViewerTileOptions = {},
+): string {
+  const { color = 2, smooth = 1, snow = 1 } = options;
+  const base = host.replace(/\/+$/, '');
+  const cleanPath = path.replace(/^\/+/, '');
+  return `${base}/${cleanPath}/256/{z}/{x}/{y}/${color}/${smooth}_${snow}.png`;
 }
 
-export const buildDwdWarningsUrl = buildDwdWfsUrl;
-export const dwdWfsUrl = buildDwdWfsUrl;
-
-export interface DwdWmsGetMapOptions {
-  layer: string;
-  bbox: string;
-  width?: number;
-  height?: number;
-  crs?: string;
-  format?: string;
-  time?: string;
+/** Konkrete RainViewer-Radar-Kachel-URL für eine einzelne Kachel. */
+export function buildRainViewerTileUrl(
+  host: string,
+  path: string,
+  z: number,
+  x: number,
+  y: number,
+  options: RainViewerTileOptions = {},
+): string {
+  return buildRainViewerTileTemplate(host, path, options)
+    .replace('{z}', String(z))
+    .replace('{x}', String(x))
+    .replace('{y}', String(y));
 }
 
-/** DWD-WMS-`GetMap`-URL. */
-export function buildDwdWmsGetMapUrl(options: DwdWmsGetMapOptions): string {
-  const params: Record<string, string> = {
-    service: 'WMS',
-    version: '1.3.0',
-    request: 'GetMap',
-    layers: options.layer,
-    bbox: options.bbox,
-    width: String(options.width ?? 512),
-    height: String(options.height ?? 512),
-    crs: options.crs ?? 'EPSG:3857',
-    format: options.format ?? 'image/png',
-  };
-  if (options.time !== undefined) params.time = options.time;
-  return withQuery(DWD_WMS_URL, params);
-}
-
-export const buildWmsGetMapUrl = buildDwdWmsGetMapUrl;
-export const dwdWmsGetMapUrl = buildDwdWmsGetMapUrl;
-
-/** DWD-WMS-`GetCapabilities`-URL. */
-export function buildDwdWmsGetCapabilitiesUrl(): string {
-  return withQuery(DWD_WMS_URL, {
-    service: 'WMS',
-    version: '1.3.0',
-    request: 'GetCapabilities',
-  });
-}
-
-export const buildWmsGetCapabilitiesUrl = buildDwdWmsGetCapabilitiesUrl;
-export const dwdWmsGetCapabilitiesUrl = buildDwdWmsGetCapabilitiesUrl;
-
-/** Basiskarten-Stil-URL (OpenFreeMap). */
-export function buildMapStyleUrl(): string {
-  return MAP_STYLE_URL;
+/** Basiskarten-Stil-URL (OpenFreeMap), abhängig von hell/dunkel. */
+export function buildMapStyleUrl(dark = false): string {
+  return dark ? MAP_STYLE_DARK_URL : MAP_STYLE_URL;
 }
 
 export const mapStyleUrl = buildMapStyleUrl;
+
+/** Metadaten-URL für RainViewer-Radar. */
+export function buildRainViewerMapsUrl(): string {
+  return RAINVIEWER_MAPS_URL;
+}
+
+export const rainViewerMapsUrl = buildRainViewerMapsUrl;

@@ -218,25 +218,31 @@ describe('UncertaintyPanel', () => {
   });
 });
 
-describe('WeatherPage mit Ensemble-Fehler', () => {
-  it('bleibt Hero und Nowcast sichtbar, wenn das Ensemble 500 liefert', async () => {
-    server.use(http.get(ENSEMBLE_BASE_URL, () => new HttpResponse(null, { status: 500 })));
+describe('WeatherPage – Unsicherheit (lazy)', () => {
+  it('lädt das Ensemble nicht beim Mount', async () => {
+    let ensembleRequests = 0;
+    server.use(
+      http.get(ENSEMBLE_BASE_URL, () => {
+        ensembleRequests += 1;
+        return HttpResponse.json(ensembleFixture);
+      }),
+    );
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
     expect((await screen.findAllByText('4 °C')).length).toBeGreaterThan(0);
-    expect(
-      await screen.findByText('In den nächsten 2 Stunden kein Niederschlag erwartet.'),
-    ).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.queryByText('Ensemble wird geladen …')).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.queryByText('Ensemble wird geladen …')).not.toBeInTheDocument());
+    expect(ensembleRequests).toBe(0);
   });
 
-  it('zeigt die Unsicherheits-Abschnitt bei erfolgreichem Ensemble', async () => {
+  it('lädt das Ensemble erst beim Öffnen des Unsicherheits-Sheets', async () => {
+    const user = userEvent.setup();
     renderPage();
+
     expect(await screen.findByRole('heading', { name: 'Berlin' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Unsicherheit/ }));
+
     expect(await screen.findByText(/3 Mitglieder des ECMWF-Ensembles/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Unsicherheit' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Unsicherheit' })).toBeInTheDocument();
   });
 });

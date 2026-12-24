@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildAirQualityUrl,
-  buildDwdWfsUrl,
-  buildDwdWmsGetCapabilitiesUrl,
-  buildDwdWmsGetMapUrl,
   buildForecastUrl,
   buildGeocodingUrl,
   buildMapStyleUrl,
   buildPollenUrl,
+  buildRainViewerMapsUrl,
+  buildRainViewerTileTemplate,
+  buildRainViewerTileUrl,
   buildReverseGeocodingUrl,
   formatCoordinate,
 } from './endpoints';
@@ -52,23 +52,32 @@ describe('endpoints', () => {
     expect(buildPollenUrl(52.52, 13.405)).toContain('alder_pollen');
   });
 
-  it('baut DWD-WFS- und WMS-URLs', () => {
-    const wfs = new URL(buildDwdWfsUrl());
-    expect(wfs.searchParams.get('service')).toBe('WFS');
-    expect(wfs.searchParams.get('typeName')).toBe('dwd:Warnungen_Gemeinden_vereinigt');
-    expect(wfs.searchParams.get('outputFormat')).toBe('application/json');
+  it('liefert die Basiskarten-Style-URL abhängig von hell/dunkel', () => {
+    expect(buildMapStyleUrl()).toBe('https://tiles.openfreemap.org/styles/liberty');
+    expect(buildMapStyleUrl(true)).toBe('https://tiles.openfreemap.org/styles/dark');
+  });
 
-    const map = new URL(buildDwdWmsGetMapUrl({ layer: 'dwd:Warnungen', bbox: '0,0,1,1' }));
-    expect(map.searchParams.get('request')).toBe('GetMap');
-    expect(map.searchParams.get('layers')).toBe('dwd:Warnungen');
-    expect(map.searchParams.get('format')).toBe('image/png');
+  it('liefert die RainViewer-Metadaten-URL', () => {
+    expect(buildRainViewerMapsUrl()).toBe('https://api.rainviewer.com/public/weather-maps.json');
+  });
 
-    expect(new URL(buildDwdWmsGetCapabilitiesUrl()).searchParams.get('request')).toBe(
-      'GetCapabilities',
+  it('baut RainViewer-Kachel-Templates mit {z}/{x}/{y}', () => {
+    const template = buildRainViewerTileTemplate('https://tilecache.rainviewer.com/', '/v2/radar/abc');
+    expect(template).toBe(
+      'https://tilecache.rainviewer.com/v2/radar/abc/256/{z}/{x}/{y}/2/1_1.png',
     );
   });
 
-  it('liefert die Basiskarten-Style-URL', () => {
-    expect(buildMapStyleUrl()).toBe('https://tiles.openfreemap.org/styles/positron');
+  it('baut konkrete RainViewer-Kachel-URLs', () => {
+    expect(
+      buildRainViewerTileUrl('https://tilecache.rainviewer.com', 'v2/radar/abc', 3, 4, 5),
+    ).toBe('https://tilecache.rainviewer.com/v2/radar/abc/256/3/4/5/2/1_1.png');
+    expect(
+      buildRainViewerTileUrl('https://tilecache.rainviewer.com/', '/v2/radar/abc', 1, 2, 3, {
+        color: 4,
+        smooth: 0,
+        snow: 0,
+      }),
+    ).toBe('https://tilecache.rainviewer.com/v2/radar/abc/256/1/2/3/4/0_0.png');
   });
 });

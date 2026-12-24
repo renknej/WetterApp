@@ -2,7 +2,6 @@ import { QueryClient, useQuery, useQueryClient, type QueryKey } from '@tanstack/
 import { useEffect } from 'react';
 import type {
   AirQualityData,
-  DwdWarningsResult,
   ForecastData,
   GeoResult,
   Place,
@@ -10,12 +9,12 @@ import type {
 } from '../domain/types';
 import { fetchAirQuality, fetchPollen } from './airQuality';
 import { readCache, writeCache, type CacheKind } from './cache';
-import { fetchDwdWarnings } from './dwdWarnings';
 import { fetchEnsemble, type EnsembleData } from './ensemble';
 import { searchPlaces } from './geocoding';
 import { DataFormatError, HttpError, NetworkError } from './http';
 import { fetchForecast } from './openMeteo';
-import { isInEurope, isInGermany } from './regions';
+import { fetchRadarMaps, type RadarMapsData } from './radar';
+import { isInEurope } from './regions';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -46,13 +45,8 @@ export const queryKeys = {
     roundCoord(latitude),
     roundCoord(longitude),
   ],
-  alerts: (latitude: number, longitude: number): QueryKey => [
-    'alerts',
-    roundCoord(latitude),
-    roundCoord(longitude),
-  ],
   geocode: (query: string): QueryKey => ['geocode', query],
-  wmsCaps: (name: string): QueryKey => ['wms-caps', name],
+  radar: (): QueryKey => ['radar', 'maps'],
 };
 
 function isAbortError(error: unknown): boolean {
@@ -227,23 +221,27 @@ export function usePollen(place: PlaceRef, options?: CachedQueryOptions) {
   });
 }
 
-export function useDwdWarnings(place: PlaceRef, options?: CachedQueryOptions) {
-  return useCachedQuery<DwdWarningsResult>({
-    key: queryKeys.alerts(place.latitude, place.longitude),
-    kind: 'alerts',
-    placeId: place.id,
-    enabled: options?.enabled !== false && isInGermany(place.latitude, place.longitude),
-    staleTime: 5 * MINUTE_MS,
-    queryFn: (signal) => fetchDwdWarnings(place.latitude, place.longitude, signal),
-  });
-}
-
 export function useGeocode(query: string) {
   const trimmed = query.trim();
   return useQuery<GeoResult[]>({
     queryKey: queryKeys.geocode(trimmed),
     queryFn: ({ signal }) => searchPlaces(trimmed, signal),
     enabled: trimmed.length >= 2,
+    staleTime: 5 * MINUTE_MS,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+/**
+ * RainViewer-Radar-Metadaten. Global (nicht ortsgebunden) und nur im
+ * Speicher gecacht: staleTime 5 min, kein IndexedDB-Cache. Der Client
+ * (`fetchRadarMaps`) hält zusätzlich einen 5-Minuten-In-Memory-Cache.
+ */
+export function useRadarMaps() {
+  return useQuery<RadarMapsData>({
+    queryKey: queryKeys.radar(),
+    queryFn: ({ signal }) => fetchRadarMaps(signal),
     staleTime: 5 * MINUTE_MS,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,

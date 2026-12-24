@@ -35,13 +35,16 @@ export function SourcesPage() {
           Unsicherheitsbänder stammen vom ECMWF-Ensemble (ecmwf_ifs025).
         </p>
 
-        <h3>Deutscher Wetterdienst</h3>
+        <h3>Regenradar</h3>
         <p>
-          <ExternalLink href="https://www.dwd.de/DE/leistungen/opendata/opendata_node.html">
-            Deutscher Wetterdienst (DWD), CC BY 4.0
-          </ExternalLink>
+          <ExternalLink href="https://www.rainviewer.com/">Regenradar von RainViewer</ExternalLink>
         </p>
-        <p>Verwendet für Warnungen (WFS) und Kartenlayer (WMS) im Rahmen der DWD Open Data.</p>
+        <p>
+          Die Radarkarte zeigt den Niederschlag der letzten Stunden. Es werden ausschließlich die
+          von RainViewer gelieferten Frames angezeigt.
+        </p>
+
+        <p>Amtliche Wetterwarnungen sind derzeit nicht integriert.</p>
 
         <h3>BigDataCloud (nur Standort)</h3>
         <p>
@@ -76,14 +79,15 @@ export function SourcesPage() {
           ·{' '}
           <ExternalLink href="https://www.openstreetmap.org/copyright">
             OpenStreetMap-Urheberrecht
-          </ExternalLink>
+          </ExternalLink>{' '}
+          ·{' '}
+          <ExternalLink href="https://www.rainviewer.com/">Regenradar: RainViewer</ExternalLink>
         </p>
 
         <h3>Schrift</h3>
         <p>
-          Die Schrift Jost steht unter der SIL Open Font License 1.1. Sie wird selbst gehostet; der
-          Lizenztext liegt unter <code>public/fonts/OFL-Jost.txt</code> und{' '}
-          <code>LICENSES/Jost-OFL-1.1.txt</code>.
+          Die App verwendet die Systemschrift (<code>system-ui</code>); es werden keine externen
+          Schriften geladen.
         </p>
       </section>
 
@@ -102,15 +106,15 @@ export function SourcesPage() {
         <p>
           Keine Konten, keine Cookies, kein Tracking, keine Werbung, keine Analytics. Der Standort
           wird nur nach ausdrücklicher Aktion gelesen und lokal gespeichert. Für Vorhersagen werden
-          die Koordinaten an Open-Meteo bzw. DWD übermittelt – das ist ein notwendiger Teil der
-          Funktion. Bei „Mein Standort“ werden die Koordinaten außerdem einmalig an BigDataCloud
-          übermittelt, um Land und Region zu ermitteln. Orte und Cache liegen ausschließlich auf dem
-          Gerät und lassen sich in den Einstellungen löschen.
+          die Koordinaten an Open-Meteo übermittelt – das ist ein notwendiger Teil der Funktion. Bei
+          „Mein Standort“ werden die Koordinaten außerdem einmalig an BigDataCloud übermittelt, um
+          Land und Region zu ermitteln. Orte und Cache liegen ausschließlich auf dem Gerät und
+          lassen sich in den Einstellungen löschen.
         </p>
         <p>Externe Verbindungen:</p>
         <ul>
           <li>Open-Meteo (Forecast, Ensemble, Geocoding, Air Quality)</li>
-          <li>DWD (WFS, WMS)</li>
+          <li>RainViewer (Regenradar)</li>
           <li>BigDataCloud (Reverse-Geocoding, nur bei „Mein Standort“)</li>
           <li>OpenFreeMap (Style/Tiles)</li>
         </ul>

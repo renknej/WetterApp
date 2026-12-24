@@ -1,4 +1,4 @@
-/* Gemeinsame UI-Bausteine: Buttons, Sektionen, Labels, BottomSheet.
+/* Gemeinsame UI-Bausteine: Buttons, Karten, Labels, BottomSheet.
    Nur Design-Tokens, rgba(0,0,0,…), transparent und currentColor – keine Hex-Farben. */
 
 /* ---- Grundregel: alle interaktiven Elemente mindestens 44px ---- */
@@ -15,6 +15,8 @@ button {
   cursor: pointer;
   background-color: transparent;
   color: inherit;
+  border: none;
+  font: inherit;
 }
 
 input,
@@ -23,8 +25,8 @@ textarea {
   padding: var(--space-2) var(--space-3);
   background-color: var(--surface);
   color: var(--ink);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
 }
 
 summary {
@@ -43,34 +45,28 @@ summary {
   min-height: 44px;
   min-width: 44px;
   padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   font: inherit;
   text-decoration: none;
-  background-color: var(--ink);
-  color: var(--paper);
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.btn-secondary {
-  background-color: transparent;
-  color: var(--ink);
+  background-color: var(--accent);
+  color: #fff;
+  transition: opacity var(--transition-fast);
 }
 
 .btn:hover,
-.btn:active,
-.btn-secondary:hover,
-.btn-secondary:active {
-  background-color: var(--paper);
-  color: var(--ink);
+.btn:active {
+  opacity: 0.9;
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--line);
 }
 
 .btn-secondary:hover,
 .btn-secondary:active {
-  background-color: var(--ink);
-  color: var(--paper);
+  background-color: var(--fog);
 }
 
 .btn:focus-visible,
@@ -85,10 +81,28 @@ summary {
   cursor: default;
 }
 
-/* ---- Sektionen und Labels ---- */
+/* ---- Karten und Sektionen ---- */
+.card {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4);
+}
+
 .section {
-  border-top: var(--border-section);
-  padding-block: var(--space-5) var(--space-6);
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.section h2 {
+  margin-top: 0;
+  font-size: 1rem;
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .label {
@@ -110,6 +124,39 @@ summary {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* ---- Kennzahlen-Chips ---- */
+.metric-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.metric-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  min-height: 0;
+}
+
+.metric-chip__value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.metric-chip__label {
+  font-size: var(--text-label);
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 /* ---- DailyRow: ganzer Button als Touch-Ziel ---- */
@@ -145,16 +192,18 @@ summary {
   min-height: 44px;
   min-width: 44px;
   padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
 }
 
 .hourly-chart__toggle[aria-pressed='true'] {
-  background-color: var(--ink);
-  color: var(--paper);
+  background-color: var(--accent);
+  color: #fff;
 }
 
 .hourly-chart__toggle[aria-pressed='false'] {
-  background-color: transparent;
+  background-color: var(--surface);
   color: var(--ink);
+  border: 1px solid var(--line);
 }
 
 .hourly-chart__summary {
@@ -181,13 +230,14 @@ summary {
 
 .bottom-sheet {
   width: 100%;
-  max-height: 85dvh;
+  max-height: 88dvh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background-color: var(--surface);
   color: var(--ink);
-  border-top: 2px solid var(--line);
-  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-sheet);
+  padding: var(--space-4) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   outline: none;
 }
 
@@ -200,7 +250,8 @@ summary {
 }
 
 .bottom-sheet__header h2 {
-  font-size: 1.5rem;
+  margin: 0;
+  font-size: 1.25rem;
   line-height: 1.2;
 }
 
@@ -211,6 +262,9 @@ summary {
   font-size: 1.5rem;
   line-height: 1;
   padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--fog);
+  color: var(--ink);
 }
 
 .bottom-sheet__content {
@@ -227,8 +281,7 @@ summary {
   .bottom-sheet {
     width: min(560px, 100%);
     max-height: 85dvh;
-    border: 2px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     padding: var(--space-6);
   }
 }

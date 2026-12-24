@@ -1,10 +1,11 @@
-/* App-Shell: Skip-Link, Bottom-Tabs (mobil) und Navigationsschiene (Desktop). */
+/* App-Shell: Top-Bar (Titel + Zahnrad), zentrierte Spalte, Bottom-Tabs. */
 
 .app-layout {
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  background-color: var(--paper);
 }
 
 .skip-link {
@@ -17,9 +18,10 @@
   padding: var(--space-2) var(--space-4);
   display: inline-flex;
   align-items: center;
-  background-color: var(--ink);
-  color: var(--paper);
+  background-color: var(--accent);
+  color: var(--surface);
   text-decoration: none;
+  border-radius: var(--radius-pill);
 }
 
 .skip-link:focus,
@@ -29,28 +31,74 @@
   outline-offset: 2px;
 }
 
+/* ---- Top-Bar ---- */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  padding-top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+  background-color: var(--surface);
+  border-bottom: var(--border-section);
+}
+
+.top-bar__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.top-bar__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--graphite);
+}
+
+.top-bar__action:hover {
+  background-color: var(--fog);
+  color: var(--ink);
+}
+
+.top-bar__action:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Hauptspalte (zentriert, ca. 480 px) ---- */
 .app-layout__main {
   flex: 1;
   width: 100%;
-  max-width: 1360px;
+  max-width: 480px;
   margin-inline: auto;
-  padding: var(--space-5);
-  padding-bottom: calc(var(--space-7) + 64px + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-3);
+  padding-bottom: calc(var(--space-6) + 64px + env(safe-area-inset-bottom, 0px));
 }
 
+/* ---- Bottom-Tabs ---- */
 .nav-tabs {
   position: fixed;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 10;
-  border-top: 2px solid var(--line);
-  background-color: var(--paper);
+  border-top: var(--border-section);
+  background-color: var(--surface);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .nav-tabs__list {
   display: flex;
+  max-width: 480px;
+  margin-inline: auto;
 }
 
 .nav-tabs__item {
@@ -63,14 +111,14 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  min-height: 44px;
+  min-height: 56px;
   min-width: 44px;
   padding: var(--space-2) var(--space-1);
-  color: var(--ink);
+  color: var(--graphite);
   text-decoration: none;
   font-size: var(--text-label);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .nav-tabs__link svg {
@@ -78,8 +126,8 @@
 }
 
 .nav-tabs__link--active {
-  background-color: var(--ink);
-  color: var(--paper);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .nav-tabs__link:focus-visible {
@@ -87,38 +135,12 @@
   outline-offset: -2px;
 }
 
-@media (min-width: 1024px) {
-  .app-layout {
-    flex-direction: row;
-  }
-
+@media (min-width: 768px) {
   .app-layout__main {
-    padding: var(--space-7);
-    padding-bottom: var(--space-7);
+    padding-top: var(--space-5);
   }
 
-  .nav-tabs {
-    position: sticky;
-    top: 0;
-    flex: none;
-    width: 112px;
-    height: 100dvh;
-    border-top: none;
-    border-right: 2px solid var(--line);
-    padding: env(safe-area-inset-top, 0px) var(--space-2) env(safe-area-inset-bottom, 0px);
-  }
-
-  .nav-tabs__list {
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .nav-tabs__item {
-    flex: none;
-  }
-
-  .nav-tabs__link {
-    min-height: 64px;
-    padding: var(--space-3) var(--space-1);
+  .top-bar {
+    padding-inline: max(var(--space-4), calc((100% - 480px) / 2 + var(--space-4)));
   }
 }

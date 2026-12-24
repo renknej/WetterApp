@@ -134,111 +134,23 @@ export const pollenFixture = {
   },
 };
 
-export const dwdWarningsFixture = {
-  type: 'FeatureCollection',
-  totalFeatures: 4,
-  numberMatched: 4,
-  numberReturned: 4,
-  timeStamp: '2026-12-22T11:00:00Z',
-  features: [
-    {
-      type: 'Feature',
-      id: 'DWD-ACTIVE-1',
-      properties: {
-        IDENTIFIER: 'DWD-ACTIVE-1',
-        EVENT: 'Windböen',
-        SEVERITY: 'Severe',
-        URGENCY: 'Immediate',
-        RESPONSETYPE: 'Alert',
-        ONSET: '2026-12-22T08:00:00Z',
-        EXPIRES: '2026-12-22T20:00:00Z',
-        HEADLINE: 'Windböen, gültig von 08:00 bis 20:00 Uhr',
-        DESCRIPTION: 'Es treten schwere Böen auf.',
-        INSTRUCTION: 'Sichere lose Gegenstände.',
-        EC_II: 'EC_II',
-        EC_GROUP: 'EC_GROUP',
-      },
-      geometry: null,
-    },
-    {
-      type: 'Feature',
-      id: 'DWD-PREPARE-1',
-      properties: {
-        IDENTIFIER: 'DWD-PREPARE-1',
-        EVENT: 'Schnee',
-        SEVERITY: 'Moderate',
-        URGENCY: 'Future',
-        RESPONSETYPE: 'Prepare',
-        ONSET: '2026-12-22T14:00:00Z',
-        EXPIRES: '2026-12-22T22:00:00Z',
-        HEADLINE: 'Schnee, gültig von 14:00 bis 22:00 Uhr',
-        DESCRIPTION: 'Es ist mit Schnee zu rechnen.',
-        INSTRUCTION: 'Verkehrsteilnehmer sollten vorsichtig fahren.',
-        EC_II: 'EC_II',
-        EC_GROUP: 'EC_GROUP',
-      },
-      geometry: null,
-    },
-    {
-      type: 'Feature',
-      id: 'DWD-EXPIRED-1',
-      properties: {
-        IDENTIFIER: 'DWD-EXPIRED-1',
-        EVENT: 'Glätte',
-        SEVERITY: 'Extreme',
-        URGENCY: 'Immediate',
-        RESPONSETYPE: 'Alert',
-        ONSET: '2026-12-22T06:00:00Z',
-        EXPIRES: '2026-12-22T10:00:00Z',
-        HEADLINE: 'Glätte, abgelaufen',
-        DESCRIPTION: 'Abgelaufene Warnung.',
-        INSTRUCTION: '',
-        EC_II: 'EC_II',
-        EC_GROUP: 'EC_GROUP',
-      },
-      geometry: null,
-    },
-    {
-      type: 'Feature',
-      id: 'DWD-OHNE-PROPERTIES',
-      properties: null,
-      geometry: null,
-    },
-  ],
+/**
+ * RainViewer-Metadaten (`weather-maps.json`): Host + drei vergangene Frames
+ * (10-Minuten-Raster, verankert um 2026-12-22T12:00:00Z = Epoch 1797940800).
+ */
+export const rainViewerMapsFixture = {
+  version: '2.0',
+  generated: 1797940800,
+  host: 'https://tilecache.rainviewer.com',
+  radar: {
+    past: [
+      { time: 1797939600, path: 'v2/radar/nowcast_2h/20261222/1140' },
+      { time: 1797940200, path: 'v2/radar/nowcast_2h/20261222/1150' },
+      { time: 1797940800, path: 'v2/radar/nowcast_2h/20261222/1200' },
+    ],
+    nowcast: [],
+  },
 };
-
-/** Kleine WMS-GetCapabilities-Antwort (WMS 1.1.1) mit den vier im Auftrag genannten Layern. */
-export const wmsCapabilitiesXml = `<?xml version="1.0" encoding="UTF-8"?>
-<WMS_Capabilities xmlns="http://www.opengis.net/wms" version="1.1.1">
-  <Capability>
-    <Layer>
-      <Title>DWD WMS</Title>
-      <Layer>
-        <Name>dwd:Icon-eu_reg00625_fd_sl_QFF</Name>
-        <Title>Wetterlage QFF – übergrosses</Title>
-        <Style><Name>icon-eu_reg00625_fd_sl_qff_isolines</Name></Style>
-        <Dimension name="time" units="ISO8601">2026-12-21T00:00:00Z/2026-12-22T00:00:00Z/PT3H</Dimension>
-      </Layer>
-      <Layer>
-        <Name>dwd:Icon-eu_reg00625_fd_sl_TOTPREC03H</Name>
-        <Title>Niederschlag 3 h</Title>
-        <Style><Name>icon-eu_reg00625_fd_sl_totprec03h_lawa</Name></Style>
-        <Dimension name="time" units="ISO8601">2026-12-21T00:00:00Z/2026-12-22T00:00:00Z/PT3H</Dimension>
-      </Layer>
-      <Layer>
-        <Name>dwd:Niederschlagsradar</Name>
-        <Title>Niederschlagsradar</Title>
-        <Style><Name>niederschlagsradar</Name></Style>
-        <Dimension name="time" units="ISO8601">2026-12-22T10:00:00Z/2026-12-22T12:00:00Z/PT5M</Dimension>
-      </Layer>
-      <Layer>
-        <Name>dwd:Warnungen_Gemeinden_vereinigt</Name>
-        <Title>Warnungen</Title>
-        <Style><Name>Warnungen_Landkreise</Name></Style>
-      </Layer>
-    </Layer>
-  </Capability>
-</WMS_Capabilities>`;
 
 export const reverseGeocodingFixture = {
   latitude: 52.52,

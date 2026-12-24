@@ -29,7 +29,7 @@ describe('Router', () => {
 
   it('zeigt auf /karte die Karten-Seite', async () => {
     renderRouter('/karte');
-    expect(await screen.findByRole('heading', { name: 'Großes Wetterbild' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Regenradar' })).toBeInTheDocument();
   });
 
   it('zeigt auf /orte die Ortsverwaltung', async () => {
