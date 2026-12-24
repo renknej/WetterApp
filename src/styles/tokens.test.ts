@@ -9,7 +9,7 @@ function readStyleFile(name: string): string {
 
 const HEX_PATTERN = /#[0-9a-fA-F]{3,8}\b/;
 
-const LIGHT_HEXES = ['#F3F0E8', '#FAF8F2', '#11100D', '#4C4A44', '#DAD5C9', '#A9A497'];
+const LIGHT_HEXES = ['#FFFFFF', '#F8F9FA', '#1A1A1A', '#6C757D', '#DEE2E6', '#CCC', '#ADB5BD'];
 const DARK_HEXES = ['#11110F', '#1A1A17', '#F2EFE6', '#B8B3A8', '#2C2B27', '#5A574F'];
 
 describe('Design-Tokens', () => {
