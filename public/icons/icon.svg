@@ -1,12 +1,68 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#F3F0E8" />
-  <g fill="#1C1C1C" transform="translate(0 -12)">
-    <circle cx="176" cy="248" r="56" />
-    <circle cx="256" cy="208" r="72" />
-    <circle cx="336" cy="248" r="56" />
-    <rect x="176" y="248" width="160" height="56" />
-    <rect x="240" y="304" width="32" height="64" rx="16" />
-    <circle cx="256" cy="384" r="28" />
+  <defs>
+    <g id="straight-ray" stroke="#2A231E" stroke-width="9" stroke-linecap="round">
+      <line x1="348" y1="198" x2="410" y2="198" />
+    </g>
+    <g id="wavy-ray" fill="none" stroke="#2A231E" stroke-width="7" stroke-linecap="round">
+      <path d="M 348 198 q 16 -11 44 -2" />
+    </g>
+  </defs>
+
+  <rect width="512" height="512" fill="#F3EDE2" />
+
+  <!-- Sonne -->
+  <g fill="none" stroke="#2A231E" stroke-linejoin="round">
+    <!-- gerade Strahlen -->
+    <use href="#straight-ray" />
+    <use href="#straight-ray" transform="rotate(45 252 198)" />
+    <use href="#straight-ray" transform="rotate(90 252 198)" />
+    <use href="#straight-ray" transform="rotate(135 252 198)" />
+    <use href="#straight-ray" transform="rotate(180 252 198)" />
+    <use href="#straight-ray" transform="rotate(225 252 198)" />
+    <use href="#straight-ray" transform="rotate(270 252 198)" />
+    <use href="#straight-ray" transform="rotate(315 252 198)" />
+    <!-- gewellte Strahlen -->
+    <use href="#wavy-ray" transform="rotate(22.5 252 198)" />
+    <use href="#wavy-ray" transform="rotate(67.5 252 198)" />
+    <use href="#wavy-ray" transform="rotate(112.5 252 198)" />
+    <use href="#wavy-ray" transform="rotate(157.5 252 198)" />
+    <use href="#wavy-ray" transform="rotate(202.5 252 198)" />
+    <use href="#wavy-ray" transform="rotate(247.5 252 198)" />
+    <use href="#wavy-ray" transform="rotate(292.5 252 198)" />
+    <use href="#wavy-ray" transform="rotate(337.5 252 198)" />
+    <!-- Scheibe -->
+    <circle cx="252" cy="198" r="80" stroke-width="9" />
+    <!-- Gesicht -->
+    <g fill="#2A231E" stroke="none">
+      <circle cx="226" cy="200" r="7" />
+      <circle cx="278" cy="200" r="7" />
+    </g>
+    <path d="M 236 224 Q 252 240 268 224" stroke-width="7" stroke-linecap="round" />
   </g>
-  <rect x="136" y="270" width="240" height="8" fill="#F3F0E8" transform="translate(0 -12)" />
+
+  <!-- Wolke (überlagert die Sonne) -->
+  <g>
+    <path
+      d="M 140 400
+         L 140 336
+         A 34 34 0 0 0 208 336
+         A 48 48 0 0 0 304 336
+         A 34 34 0 0 0 372 336
+         L 372 400
+         Q 372 416 356 416
+         L 156 416
+         Q 140 416 140 400
+         Z"
+      fill="#F3EDE2"
+      stroke="#2A231E"
+      stroke-width="9"
+      stroke-linejoin="round"
+    />
+    <!-- Schraffur -->
+    <g fill="none" stroke="#2A231E" stroke-width="5" stroke-linecap="round">
+      <path d="M 166 358 q 22 6 44 0" />
+      <path d="M 166 372 q 22 6 44 0" />
+      <path d="M 166 386 q 22 6 44 0" />
+    </g>
+  </g>
 </svg>

@@ -28,8 +28,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#F3F0E8',
-        theme_color: '#F3F0E8',
+        background_color: '#F3EDE2',
+        theme_color: '#F3EDE2',
         categories: ['weather'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

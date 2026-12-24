@@ -9,26 +9,67 @@ export interface WeatherGlyphProps {
   decorative?: boolean;
 }
 
-// Sonne/Mond farbig; Wolken, Regen und Schnee übernehmen `currentColor`,
-// damit das Zeichen sowohl auf Verlaufs-Hero (weiße Schrift) als auch auf
-// Karten (Tinte) kontrastreich bleibt.
-const SUN = 'var(--glyph-sun)';
-const MOON = 'var(--glyph-moon)';
+/**
+ * Wetterzeichen im Stil einer Radierung (19. Jahrhundert):
+ * monochrome Strichzeichnung mit feinen Linien, Schraffuren und einer
+ * Sonne/Mond mit Gesicht. Die Farbe folgt `currentColor` (hell auf dem
+ * Hero-Verlauf, dunkel auf Karten).
+ */
 
 function Sun() {
+  const rays = [];
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * Math.PI) / 6;
+    const straight = i % 2 === 0;
+    const inner = 13;
+    const outer = straight ? 19 : 16;
+    const x1 = 32 + inner * Math.cos(angle);
+    const y1 = 32 + inner * Math.sin(angle);
+    const x2 = 32 + outer * Math.cos(angle);
+    const y2 = 32 + outer * Math.sin(angle);
+    if (straight) {
+      rays.push(
+        <line
+          key={i}
+          x1={x1}
+          y1={y1}
+          x2={x2}
+          y2={y2}
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />,
+      );
+    } else {
+      const mx = 32 + ((inner + outer) / 2) * Math.cos(angle) - Math.sin(angle) * 1.6;
+      const my = 32 + ((inner + outer) / 2) * Math.sin(angle) + Math.cos(angle) * 1.6;
+      rays.push(
+        <path
+          key={i}
+          d={`M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />,
+      );
+    }
+  }
   return (
     <g>
-      <circle cx="32" cy="32" r="12" fill={SUN} />
-      <g stroke={SUN} strokeWidth="3">
-        <line x1="32" y1="10" x2="32" y2="16" />
-        <line x1="32" y1="48" x2="32" y2="54" />
-        <line x1="10" y1="32" x2="16" y2="32" />
-        <line x1="48" y1="32" x2="54" y2="32" />
-        <line x1="16" y1="16" x2="20" y2="20" />
-        <line x1="48" y1="16" x2="44" y2="20" />
-        <line x1="16" y1="48" x2="20" y2="44" />
-        <line x1="48" y1="48" x2="44" y2="44" />
+      <circle cx="32" cy="32" r="10" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {rays}
+      <g fill="currentColor">
+        <circle cx="28.5" cy="31" r="1.1" />
+        <circle cx="35.5" cy="31" r="1.1" />
       </g>
+      <path
+        d="M 28 35.5 Q 32 38 36 35.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
     </g>
   );
 }
@@ -36,24 +77,56 @@ function Sun() {
 function Moon() {
   return (
     <g>
-      <circle cx="32" cy="32" r="13" fill={MOON} />
-      <circle cx="27" cy="28" r="2.2" fill="rgba(0,0,0,0.18)" />
-      <circle cx="36" cy="36" r="1.8" fill="rgba(0,0,0,0.18)" />
+      <path
+        d="M 45 22 A 15.6 15.6 0 0 0 45 42 A 10.2 10.2 0 0 0 45 22 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <g stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" opacity="0.7">
+        <path d="M 27 29 q 3 2 6 0" fill="none" />
+        <path d="M 25 34 q 3 2 6 0" fill="none" />
+        <path d="M 27 39 q 3 2 6 0" fill="none" />
+      </g>
+      <g stroke="currentColor" strokeWidth="1" strokeLinecap="round">
+        <path d="M 55 20 l 1.4 3.6 L 60 25 l -3.6 1.4 L 55 30 l -1.4 -3.6 L 50 25 l 3.6 -1.4 Z" fill="none" />
+        <path d="M 60 40 l 0.9 2.3 L 63 43 l -2.1 0.9 L 60 46 l -0.9 -2.1 L 57 43 l 2.1 -0.9 Z" fill="none" />
+      </g>
     </g>
   );
 }
 
 function SmallSun() {
+  const rays = [];
+  for (let i = 0; i < 8; i++) {
+    const angle = (i * Math.PI) / 4;
+    const x1 = 22 + 11 * Math.cos(angle);
+    const y1 = 22 + 11 * Math.sin(angle);
+    const x2 = 22 + 15 * Math.cos(angle);
+    const y2 = 22 + 15 * Math.sin(angle);
+    rays.push(
+      <line
+        key={i}
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />,
+    );
+  }
   return (
     <g>
-      <circle cx="22" cy="22" r="10" fill={SUN} />
-      <g stroke={SUN} strokeWidth="3">
-        <line x1="22" y1="6" x2="22" y2="11" />
-        <line x1="36" y1="12" x2="33" y2="15" />
-        <line x1="8" y1="22" x2="11" y2="22" />
-        <line x1="11" y1="11" x2="14" y2="14" />
-        <line x1="11" y1="33" x2="14" y2="30" />
+      <circle cx="22" cy="22" r="9" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      {rays}
+      <g fill="currentColor">
+        <circle cx="19" cy="21" r="0.9" />
+        <circle cx="25" cy="21" r="0.9" />
       </g>
+      <path d="M 19 25 Q 22 27 25 25" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
     </g>
   );
 }
@@ -61,30 +134,39 @@ function SmallSun() {
 function SmallMoon() {
   return (
     <g>
-      <circle cx="22" cy="22" r="10" fill={MOON} />
-      <circle cx="18" cy="19" r="2" fill="rgba(0,0,0,0.18)" />
+      <path
+        d="M 30 13 A 12 12 0 0 0 30 31 A 9.4 9.4 0 0 0 30 13 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path d="M 18 21 q 2 1.5 4 0" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
     </g>
   );
 }
 
-function Cloud({ opacity = 1 }: { opacity?: number }) {
+function Cloud({ hatch = true, opacity = 1 }: { hatch?: boolean; opacity?: number }) {
   return (
-    <g fill="currentColor" opacity={opacity}>
-      <circle cx="24" cy="32" r="9" />
-      <circle cx="34" cy="28" r="11" />
-      <circle cx="44" cy="33" r="8" />
-      <rect x="14" y="32" width="38" height="12" />
+    <g stroke="currentColor" fill="none" strokeWidth="1.5" opacity={opacity} strokeLinejoin="round">
+      <path d="M 15 44 L 15 33 A 6 6 0 0 0 27 33 A 8 8 0 0 0 43 33 A 3 3 0 0 0 49 33 L 49 44 Z" />
+      {hatch && (
+        <g strokeWidth="1" opacity="0.5" strokeLinecap="round">
+          <path d="M 19 37 q 3 1.5 6 0" />
+          <path d="M 18.5 40 q 3 1.5 6 0" />
+        </g>
+      )}
     </g>
   );
 }
 
 function SmallCloud() {
   return (
-    <g fill="currentColor">
-      <circle cx="34" cy="36" r="7" />
-      <circle cx="42" cy="33" r="8" />
-      <circle cx="49" cy="37" r="6" />
-      <rect x="26" y="36" width="29" height="10" />
+    <g stroke="currentColor" fill="none" strokeWidth="1.4" strokeLinejoin="round">
+      <path d="M 30 46 L 30 38 A 4.5 4.5 0 0 0 39 38 A 6 6 0 0 0 51 38 A 2.5 2.5 0 0 0 56 38 L 56 46 Z" />
+      <g strokeWidth="0.9" opacity="0.5" strokeLinecap="round">
+        <path d="M 34 42 q 2 1 4 0" />
+      </g>
     </g>
   );
 }
@@ -92,11 +174,33 @@ function SmallCloud() {
 function PrecipLines({ y1, y2, slanted = false }: { y1: number; y2: number; slanted?: boolean }) {
   const xs = [22, 32, 42];
   return (
-    <g stroke="currentColor" strokeWidth="3">
+    <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
       {xs.map((x) => (
-        <line key={x} x1={slanted ? x : x} y1={y1} x2={slanted ? x - 4 : x} y2={y2} />
+        <line key={x} x1={x} y1={y1} x2={slanted ? x - 4 : x} y2={y2} />
       ))}
     </g>
+  );
+}
+
+function Snowflake({ x, y }: { x: number; y: number }) {
+  return (
+    <g stroke="currentColor" strokeWidth="0.9" strokeLinecap="round">
+      <line x1={x} y1={y - 3} x2={x} y2={y + 3} />
+      <line x1={x - 2.6} y1={y - 1.5} x2={x + 2.6} y2={y + 1.5} />
+      <line x1={x - 2.6} y1={y + 1.5} x2={x + 2.6} y2={y - 1.5} />
+    </g>
+  );
+}
+
+function Lightning() {
+  return (
+    <polyline
+      points="34,46 26,55 32,55 28,60 42,48 36,48 40,46"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
   );
 }
 
@@ -114,16 +218,16 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
     case 'cloudy':
       return (
         <g>
-          <Cloud opacity={0.4} />
+          <Cloud hatch opacity={0.45} />
           <Cloud />
         </g>
       );
     case 'fog':
       return (
-        <g fill="currentColor">
-          <rect x="10" y="20" width="44" height="4" />
-          <rect x="10" y="30" width="44" height="4" />
-          <rect x="10" y="40" width="44" height="4" />
+        <g fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
+          <path d="M 10 22 q 11 -3 22 0 q 11 3 22 0" />
+          <path d="M 12 31 q 11 -3 20 0 q 9 3 20 0" />
+          <path d="M 10 40 q 11 -3 22 0 q 11 3 22 0" />
         </g>
       );
     case 'drizzle':
@@ -146,9 +250,9 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
           <Cloud />
           <PrecipLines y1={48} y2={53} />
           <g fill="currentColor">
-            <circle cx="22" cy="57" r="1.8" />
-            <circle cx="32" cy="57" r="1.8" />
-            <circle cx="42" cy="57" r="1.8" />
+            <circle cx="22" cy="57" r="1.3" />
+            <circle cx="32" cy="57" r="1.3" />
+            <circle cx="42" cy="57" r="1.3" />
           </g>
         </g>
       );
@@ -156,13 +260,9 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
       return (
         <g>
           <Cloud />
-          <g fill="currentColor">
-            <circle cx="22" cy="51" r="2.5" />
-            <circle cx="32" cy="48" r="2.5" />
-            <circle cx="42" cy="51" r="2.5" />
-            <circle cx="27" cy="55" r="2.5" />
-            <circle cx="37" cy="55" r="2.5" />
-          </g>
+          <Snowflake x={22} y={52} />
+          <Snowflake x={32} y={50} />
+          <Snowflake x={42} y={52} />
         </g>
       );
     case 'showers':
@@ -176,12 +276,12 @@ function renderGlyph(category: WeatherIconCategory, isDay: boolean) {
       return (
         <g>
           <Cloud />
-          <polygon points="34,44 26,55 32,55 28,60 42,47 35,47 40,44" fill={SUN} />
+          <Lightning />
         </g>
       );
     case 'unknown':
     default:
-      return <Cloud opacity={0.55} />;
+      return <Cloud hatch opacity={0.55} />;
   }
 }
 
