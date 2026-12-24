@@ -1,12 +1,12 @@
 :root {
   /* Farbwerte (hell) – einzige Hex-Farbwerte des Projekts stehen in dieser Datei. */
-  --paper: #f3f0e8;
-  --surface: #faf8f2;
-  --ink: #11100d;
-  --graphite: #4c4a44;
-  --fog: #dad5c9;
-  --line: #11100d;
-  --muted-line: #a9a497;
+  --paper: #ffffff;
+  --surface: #f8f9fa;
+  --ink: #1a1a1a;
+  --graphite: #6c757d;
+  --fog: #dee2e6;
+  --line: #ccc;
+  --muted-line: #adb5bd;
 
   /* Typografie */
   --font-display: 'Jost Variable', 'Jost', system-ui, sans-serif;
