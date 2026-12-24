@@ -174,7 +174,7 @@ export function useCachedQuery<T>(options: UseCachedQueryOptions<T>) {
   });
 }
 
-export type PlaceRef = Pick<Place, 'id' | 'latitude' | 'longitude'>;
+export type PlaceRef = Pick<Place, 'id' | 'latitude' | 'longitude' | 'countryCode'>;
 
 export interface CachedQueryOptions {
   enabled?: boolean;
@@ -188,7 +188,8 @@ export function useForecast(place: PlaceRef, options?: CachedQueryOptions) {
     enabled: options?.enabled,
     staleTime: 10 * MINUTE_MS,
     refetchInterval: 10 * MINUTE_MS,
-    queryFn: (signal) => fetchForecast(place.latitude, place.longitude, signal),
+    queryFn: (signal) =>
+      fetchForecast(place.latitude, place.longitude, signal, place.countryCode),
   });
 }
 

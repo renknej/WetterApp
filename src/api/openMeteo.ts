@@ -6,6 +6,7 @@ import type {
   MinutelyPoint,
 } from '../domain/types';
 import { buildForecastUrl } from './endpoints';
+import { resolveForecastModel } from './forecastModels';
 import { fetchJson } from './http';
 import { forecastResponseSchema, type ForecastResponse } from './schemas';
 
@@ -95,18 +96,26 @@ function normalizeDaily(daily: ForecastResponse['daily']): DailyPoint[] {
 /**
  * Lädt die Forecast-Antwort (Parameter exakt wie in PLAN 6.2, Timeout 15 s)
  * und normalisiert sie in `ForecastData` mit Epoch-Sekunden und metrischen
- * Werten. `hourly`/`minutely15`/`daily` sind Arrays von Objekten je
- * Zeitschritt in der Reihenfolge von `time`; fehlende Werte sind `null`.
+ * Werten. `countryCode` (ISO 3166-1 alpha-2 des Orts) bestimmt das lokale
+ * nationale Wettermodell; ohne Zuordnung greift Open-Meteo Best Match.
+ * `hourly`/`minutely15`/`daily` sind Arrays von Objekten je Zeitschritt in
+ * der Reihenfolge von `time`; fehlende Werte sind `null`.
  */
 export async function fetchForecast(
   latitude: number,
   longitude: number,
   signal?: AbortSignal,
+  countryCode?: string,
 ): Promise<ForecastData> {
-  const response = await fetchJson(buildForecastUrl(latitude, longitude), forecastResponseSchema, {
-    signal,
-    timeoutMs: 15_000,
-  });
+  const model = resolveForecastModel(countryCode);
+  const response = await fetchJson(
+    buildForecastUrl(latitude, longitude, model.id),
+    forecastResponseSchema,
+    {
+      signal,
+      timeoutMs: 15_000,
+    },
+  );
   return {
     latitude: response.latitude,
     longitude: response.longitude,

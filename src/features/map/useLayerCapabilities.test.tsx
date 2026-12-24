@@ -57,6 +57,24 @@ describe('useLayerCapabilities', () => {
     expect(Date.now() - (stored?.fetchedAt ?? 0)).toBeLessThan(1_800_000);
   });
 
+  it('findet Layer auch ohne dwd:-Präfix in den Capabilities (Live-Format)', async () => {
+    const unprefixed = wmsCapabilitiesXml.replaceAll('<Name>dwd:', '<Name>');
+    server.use(
+      http.get(isCapabilitiesRequest, () =>
+        HttpResponse.text(unprefixed, { headers: { 'Content-Type': 'application/xml' } }),
+      ),
+    );
+    const { result } = renderHook(() => useLayerCapabilities(LAYERS.lage), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.metas).toHaveLength(2));
+    expect(result.current.metas.map((m) => m.name)).toEqual([
+      'dwd:Icon-eu_reg00625_fd_sl_QFF',
+      'dwd:Icon-eu_reg00625_fd_sl_TOTPREC03H',
+    ]);
+    expect(result.current.metas[0].times.length).toBeGreaterThan(0);
+  });
+
   it('zweiter Mount innerhalb 30 min löst keinen weiteren Request aus', async () => {
     let requestCount = 0;
     server.use(

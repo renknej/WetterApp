@@ -26,6 +26,14 @@ export function SourcesPage() {
           Open-Meteo bezieht seine Daten u. a. von DWD, ECMWF, NOAA, CMC, Météo-France, JMA, MET
           Norway, CMA, BOM, KNMI, DMI, UK Met Office (CC BY-SA 4.0), ItaliaMeteo und MeteoSwiss.
         </p>
+        <p>
+          Für die Vorhersage wird über Open-Meteo das nationale Modell des Landes verwendet, in dem
+          der Ort liegt (z. B. DWD ICON in Deutschland, GeoSphere Austria, MeteoSwiss ICON,
+          Météo-France, UK Met Office, NOAA GFS, ECCC GEM, JMA, KNMI, DMI, MET Nordic, CHMI Aladin,
+          ItaliaMeteo ICON 2I, CMA GRAPES). Wo kein nationales Modell angebunden ist, wählt
+          Open-Meteo Best Match automatisch ein passendes regionales oder globales Modell. Die
+          Unsicherheitsbänder stammen vom ECMWF-Ensemble (ecmwf_ifs025).
+        </p>
 
         <h3>Deutscher Wetterdienst</h3>
         <p>
@@ -34,6 +42,19 @@ export function SourcesPage() {
           </ExternalLink>
         </p>
         <p>Verwendet für Warnungen (WFS) und Kartenlayer (WMS) im Rahmen der DWD Open Data.</p>
+
+        <h3>BigDataCloud (nur Standort)</h3>
+        <p>
+          <ExternalLink href="https://www.bigdatacloud.com/docs/free-api/free-reverse-geocode-to-city-api">
+            Free Client-Side Reverse Geocoding API von BigDataCloud
+          </ExternalLink>
+        </p>
+        <p>
+          Wird ausschließlich nach ausdrücklicher Standortfreigabe einmalig mit den aktuellen
+          Gerätekoordinaten abgefragt, um Land und Region zu bestimmen und so das nationale
+          Prognosemodell des Aufenthaltslands zu wählen. Fällt die Abfrage aus, nutzt die App
+          Open-Meteo Best Match.
+        </p>
 
         <h3>Luftqualität &amp; Pollen</h3>
         <p>
@@ -82,13 +103,15 @@ export function SourcesPage() {
           Keine Konten, keine Cookies, kein Tracking, keine Werbung, keine Analytics. Der Standort
           wird nur nach ausdrücklicher Aktion gelesen und lokal gespeichert. Für Vorhersagen werden
           die Koordinaten an Open-Meteo bzw. DWD übermittelt – das ist ein notwendiger Teil der
-          Funktion. Orte und Cache liegen ausschließlich auf dem Gerät und lassen sich in den
-          Einstellungen löschen.
+          Funktion. Bei „Mein Standort“ werden die Koordinaten außerdem einmalig an BigDataCloud
+          übermittelt, um Land und Region zu ermitteln. Orte und Cache liegen ausschließlich auf dem
+          Gerät und lassen sich in den Einstellungen löschen.
         </p>
         <p>Externe Verbindungen:</p>
         <ul>
           <li>Open-Meteo (Forecast, Ensemble, Geocoding, Air Quality)</li>
           <li>DWD (WFS, WMS)</li>
+          <li>BigDataCloud (Reverse-Geocoding, nur bei „Mein Standort“)</li>
           <li>OpenFreeMap (Style/Tiles)</li>
         </ul>
         <p>Es werden keine Google-Fonts geladen.</p>

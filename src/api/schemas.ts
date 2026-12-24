@@ -140,6 +140,16 @@ export const geocodingResponseSchema = z
 export type GeocodingResult = z.infer<typeof geocodingResultSchema>;
 export type GeocodingResponse = z.infer<typeof geocodingResponseSchema>;
 
+export const reverseGeocodingResponseSchema = z
+  .object({
+    countryCode: z.string().optional(),
+    countryName: z.string().optional(),
+    principalSubdivision: z.string().optional(),
+  })
+  .passthrough();
+
+export type ReverseGeocodingResponse = z.infer<typeof reverseGeocodingResponseSchema>;
+
 const airQualityCurrentSchema = z
   .object({
     time: z.number(),

@@ -16,6 +16,15 @@ export const ENSEMBLE_BASE_URL: string =
 export const GEOCODING_BASE_URL: string =
   import.meta.env.VITE_GEOCODING_BASE_URL ?? 'https://geocoding-api.open-meteo.com/v1/search';
 
+/**
+ * Reverse-Geocoding nur für „Mein Standort“ (BigDataCloud Free Client-Side
+ * API, Fair Use: ausschließlich aktuelle Gerätekoordinaten mit Freigabe).
+ * Liefert Land/Region für die Wahl des nationalen Prognosemodells.
+ */
+export const REVERSE_GEOCODING_BASE_URL: string =
+  import.meta.env.VITE_REVERSE_GEOCODING_BASE_URL ??
+  'https://api.bigdatacloud.net/data/reverse-geocode-client';
+
 export const AIR_QUALITY_BASE_URL: string =
   import.meta.env.VITE_AIR_QUALITY_BASE_URL ??
   'https://air-quality-api.open-meteo.com/v1/air-quality';
@@ -33,6 +42,7 @@ export const BASE_URLS = {
   forecast: FORECAST_BASE_URL,
   ensemble: ENSEMBLE_BASE_URL,
   geocoding: GEOCODING_BASE_URL,
+  reverseGeocoding: REVERSE_GEOCODING_BASE_URL,
   airQuality: AIR_QUALITY_BASE_URL,
   dwdWfs: DWD_WFS_URL,
   dwdWms: DWD_WMS_URL,
@@ -122,9 +132,19 @@ export const ENSEMBLE_HOURLY_VARIABLES = [
   'wind_gusts_10m',
 ] as const;
 
-/** Vollständige Forecast-URL mit den Parametern aus PLAN 6.2. */
-export function buildForecastUrl(latitude: number, longitude: number): string {
-  return withQuery(FORECAST_BASE_URL, {
+/**
+ * Vollständige Forecast-URL mit den Parametern aus PLAN 6.2.
+ *
+ * `model` ist die Open-Meteo-Modell-ID des lokalen Wetterdienstes
+ * (z. B. `icon_seamless` für den DWD). Ohne `model` wählt Open-Meteo
+ * per Best Match automatisch ein passendes Modell.
+ */
+export function buildForecastUrl(
+  latitude: number,
+  longitude: number,
+  model?: string | null,
+): string {
+  const params: Record<string, string> = {
     ...coordinateParams(latitude, longitude),
     timezone: 'auto',
     timeformat: 'unixtime',
@@ -135,7 +155,9 @@ export function buildForecastUrl(latitude: number, longitude: number): string {
     hourly: FORECAST_HOURLY_VARIABLES.join(','),
     minutely_15: FORECAST_MINUTELY_15_VARIABLES.join(','),
     daily: FORECAST_DAILY_VARIABLES.join(','),
-  });
+  };
+  if (model) params.models = model;
+  return withQuery(FORECAST_BASE_URL, params);
 }
 
 export const forecastUrl = buildForecastUrl;
@@ -169,6 +191,14 @@ export function buildGeocodingUrl(query: string): string {
 }
 
 export const geocodingUrl = buildGeocodingUrl;
+
+/** Reverse-Geocoding-URL für aktuelle Gerätekoordinaten (Land, Region). */
+export function buildReverseGeocodingUrl(latitude: number, longitude: number): string {
+  return withQuery(REVERSE_GEOCODING_BASE_URL, {
+    ...coordinateParams(latitude, longitude),
+    localityLanguage: 'de',
+  });
+}
 
 /** Luftqualitäts-URL (aktuelle Werte, `forecast_days=2`). */
 export function buildAirQualityUrl(latitude: number, longitude: number): string {

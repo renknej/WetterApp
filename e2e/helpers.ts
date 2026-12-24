@@ -97,6 +97,18 @@ export async function mockApis(page: Page, options: MockApisOptions = {}): Promi
     });
   });
 
+  await page.route('https://api.bigdatacloud.net/data/reverse-geocode-client**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        countryCode: 'DE',
+        countryName: 'Deutschland',
+        principalSubdivision: 'Berlin',
+      }),
+    });
+  });
+
   await page.route('https://air-quality-api.open-meteo.com/**', async (route) => {
     if (options.airQualityStatus !== undefined && options.airQualityStatus !== 200) {
       await route.fulfill({ status: options.airQualityStatus, body: 'Fehler' });

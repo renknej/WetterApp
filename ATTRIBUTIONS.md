@@ -33,6 +33,22 @@ sowie weiteren Anbietern. Die vollständige Quellenübersicht ist auf
 <https://open-meteo.com/> dokumentiert. Verwendet werden die Forecast-, Ensemble-,
 Geocoding- und Air-Quality-APIs von Open-Meteo.
 
+Für die deterministische Prognose wird über Open-Meteo gezielt das nationale Modell
+des Landes angefragt, in dem der Ort liegt (`models=`), z. B. DWD ICON
+(`icon_seamless`) in Deutschland, GeoSphere Austria, MeteoSwiss ICON,
+Météo-France, UK Met Office, NOAA GFS, ECCC GEM, JMA, KNMI, DMI, MET Nordic,
+CHMI Aladin, ItaliaMeteo ICON 2I und CMA GRAPES. Länder ohne angebundenes nationales
+Modell bzw. ohne Ländercode fallen auf Open-Meteo Best Match zurück. Das
+Unsicherheits-Ensemble nutzt weiterhin ECMWF IFS (`ecmwf_ifs025`).
+
+### BigDataCloud (nur Standort-Reverse-Geocoding)
+
+[Free Client-Side Reverse Geocoding API](https://www.bigdatacloud.com/docs/free-api/free-reverse-geocode-to-city-api)
+von BigDataCloud. Wird ausschließlich nach ausdrücklicher Standortfreigabe mit den
+aktuellen Gerätekoordinaten abgefragt, um Land und Region für die Wahl des nationalen
+Prognosemodells zu bestimmen. Kein API-Key; Fehler werden still behandelt
+(Best-Match-Fallback).
+
 ### Deutscher Wetterdienst (DWD)
 
 [Deutscher Wetterdienst (DWD), CC BY 4.0](https://www.dwd.de/DE/leistungen/opendata/opendata_node.html)
@@ -79,8 +95,11 @@ Modelle interpoliert sein. Ensembles können zu schmal streuen.
   ein notwendiger Teil der Funktion.
 - Gespeicherte Orte und Cache liegen ausschließlich auf dem Gerät und lassen sich in
   den Einstellungen löschen.
+- Bei „Mein Standort“ werden die Koordinaten einmalig an BigDataCloud übermittelt,
+  um Land und Region zu bestimmen (Reverse-Geocoding).
 - Externe Verbindungen: Open-Meteo (Forecast, Ensemble, Geocoding, Air Quality), DWD
-  (WFS, WMS), OpenFreeMap (Style/Tiles). Keine Google-Fonts.
+  (WFS, WMS), BigDataCloud (Reverse-Geocoding, nur Standort), OpenFreeMap
+  (Style/Tiles). Keine Google-Fonts.
 
 ## Lizenz des App-Codes
 

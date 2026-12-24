@@ -83,7 +83,13 @@ vi.mock('maplibre-gl', () => {
     }
   }
   class AttributionControl {}
-  return { Map: MockMap, Marker: MockMarker, AttributionControl };
+  return {
+    Map: MockMap,
+    Marker: MockMarker,
+    AttributionControl,
+    setWorkerUrl: vi.fn(),
+    getWorkerUrl: vi.fn(),
+  };
 });
 
 const FRAME_1 = 1735689600; // 2025-01-01T00:00:00.000Z

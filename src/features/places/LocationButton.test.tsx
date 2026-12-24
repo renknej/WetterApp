@@ -1,6 +1,9 @@
+import { http, HttpResponse } from 'msw';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { REVERSE_GEOCODING_BASE_URL } from '../../api/endpoints';
+import { server } from '../../test/server';
 import { LocationButton } from './LocationButton';
 
 type SuccessCallback = (position: GeolocationPosition) => void;
@@ -63,6 +66,9 @@ describe('LocationButton', () => {
         name: 'Mein Standort',
         latitude: 52.52,
         longitude: 13.405,
+        countryCode: 'DE',
+        country: 'Deutschland',
+        admin1: 'Berlin',
       }),
     );
     expect(getCurrentPosition).toHaveBeenCalledWith(
@@ -70,6 +76,30 @@ describe('LocationButton', () => {
       expect.any(Function),
       expect.objectContaining({ enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }),
     );
+    expect(await screen.findByText('Standort gefunden.')).toBeInTheDocument();
+  });
+
+  it('funktioniert auch ohne Reverse-Geocoding (Best-Match-Fallback)', async () => {
+    server.use(
+      http.get(REVERSE_GEOCODING_BASE_URL, () => new HttpResponse(null, { status: 500 })),
+    );
+    mockGeolocation((success) => {
+      success(fakePosition(48.85, 2.35));
+    });
+    const onLocated = vi.fn();
+    const user = userEvent.setup();
+    render(<LocationButton onLocated={onLocated} />);
+    await user.click(screen.getByRole('button', { name: 'Meinen Standort verwenden' }));
+    await waitFor(() => expect(onLocated).toHaveBeenCalledTimes(1));
+    expect(onLocated).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'here',
+        name: 'Mein Standort',
+        latitude: 48.85,
+        longitude: 2.35,
+      }),
+    );
+    expect(onLocated.mock.calls[0][0].countryCode).toBeUndefined();
     expect(await screen.findByText('Standort gefunden.')).toBeInTheDocument();
   });
 

@@ -26,6 +26,7 @@ describe('fetchForecast', () => {
     expect(params.get('forecast_days')).toBe('10');
     expect(params.get('forecast_hours')).toBe('120');
     expect(params.get('forecast_minutely_15')).toBe('8');
+    expect(params.get('models')).toBeNull();
     expect(params.get('current')).toBe(
       'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
     );
@@ -36,6 +37,28 @@ describe('fetchForecast', () => {
     expect(params.get('daily')).toBe(
       'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_hours,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant',
     );
+  });
+
+  it('fordert für Orte das nationale Modell des Landes an (z. B. DWD in Deutschland)', async () => {
+    let seen: URL | undefined;
+    server.use(
+      http.get(FORECAST_BASE_URL, ({ request }) => {
+        seen = new URL(request.url);
+        return HttpResponse.json(forecastFixture);
+      }),
+    );
+
+    await fetchForecast(52.52, 13.405, undefined, 'DE');
+    expect(seen?.searchParams.get('models')).toBe('icon_seamless');
+
+    await fetchForecast(48.85, 2.35, undefined, 'FR');
+    expect(seen?.searchParams.get('models')).toBe('meteofrance_seamless');
+
+    await fetchForecast(40.71, -74, undefined, 'US');
+    expect(seen?.searchParams.get('models')).toBe('gfs_seamless');
+
+    await fetchForecast(40.42, -3.7, undefined, 'ES');
+    expect(seen?.searchParams.get('models')).toBeNull();
   });
 
   it('normalisiert in ForecastData (Epoch-Sekunden, Arrays je Zeitschritt)', async () => {

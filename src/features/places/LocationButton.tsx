@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { reverseGeocode } from '../../api/geocoding';
 import type { Place } from '../../domain/types';
 import { GeolocationError, placeFromPosition, requestCurrentPosition } from './geolocation';
 
@@ -16,7 +17,17 @@ export function LocationButton({ onLocated }: LocationButtonProps) {
     setStatus({ kind: 'loading' });
     try {
       const pos = await requestCurrentPosition();
-      onLocated(placeFromPosition(pos));
+      let place = placeFromPosition(pos);
+      // Optionales Reverse-Geocoding für Land/Region (wählt das nationale
+      // Prognosemodell). Darf den Standort-Flow niemals blockieren: Fehler
+      // oder fehlende Länderzuordnung fallen auf Best Match zurück.
+      try {
+        const geo = await reverseGeocode(pos.latitude, pos.longitude);
+        if (geo) place = { ...place, ...geo };
+      } catch {
+        // bewusst still: Standort funktioniert auch ohne Reverse-Geocoding
+      }
+      onLocated(place);
       setStatus({ kind: 'success' });
     } catch (error) {
       setStatus({

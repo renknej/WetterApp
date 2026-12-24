@@ -60,6 +60,16 @@ gecacht. Orte und Einstellungen liegen in `localStorage`. Die Karte
   Wetterdaten von [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0.
 - **DWD** (WFS-Warnungen, WMS-Kartenlayer) – [Deutscher Wetterdienst
   (DWD), CC BY 4.0](https://www.dwd.de/DE/leistungen/opendata/opendata_node.html).
+- **Prognosemodell je Staat:** Die Vorhersage wird über Open-Meteo mit dem
+  nationalen Modell des Landes abgerufen, in dem der Ort liegt (`models=`;
+  z. B. `icon_seamless` für DWD ICON in Deutschland, `meteofrance_seamless`,
+  `ukmo_seamless`, `gfs_seamless`, `meteoswiss_icon_seamless` u. a.). Für
+  Länder ohne angebundenes nationales Modell oder ohne bekannten Ländercode
+  wählt Open-Meteo Best Match automatisch ein passendes Modell. Je nach
+  nationalem Modell sind spätere Zeitschritte ggf. nicht verfügbar. Das
+  Unsicherheits-Ensemble bleibt `ecmwf_ifs025`.
+- **BigDataCloud** (Reverse-Geocoding, nur bei „Mein Standort“, nach
+  Standortfreigabe) – bestimmt Land/Region für die Modellwahl.
 - **CAMS/Copernicus** über Open-Meteo für Luftqualität und Pollen.
 - **OpenFreeMap / OpenStreetMap** für die Basiskarte –
   „OpenFreeMap © OpenMapTiles · Data from OpenStreetMap“.
@@ -75,11 +85,13 @@ Wetterseite, Karte, Warnungen).
 Keine Cookies, keine Tracker, keine Konten, keine Werbung, keine Analytics.
 Der Standort wird nur nach ausdrücklicher Aktion gelesen und lokal
 gespeichert. Für Vorhersagen werden Koordinaten an Open-Meteo bzw. DWD
-übermittelt – notwendiger Teil der Funktion. Orte und Cache liegen
-ausschließlich auf dem Gerät und lassen sich in den Einstellungen löschen.
-Externe Verbindungen: Open-Meteo, DWD, OpenFreeMap. Keine Google-Fonts.
-Eine vollständige Datenschutzerklärung ist vor öffentlichem Launch zu
-ergänzen.
+übermittelt – notwendiger Teil der Funktion. Bei „Mein Standort“ werden die
+Koordinaten einmalig an BigDataCloud zur Bestimmung von Land/Region
+übermittelt. Orte und Cache liegen ausschließlich auf dem Gerät und lassen
+sich in den Einstellungen löschen. Externe Verbindungen: Open-Meteo, DWD,
+BigDataCloud (nur Standort-Reverse-Geocoding), OpenFreeMap. Keine
+Google-Fonts. Eine vollständige Datenschutzerklärung ist vor öffentlichem
+Launch zu ergänzen.
 
 ## Lokale Entwicklung
 
@@ -143,7 +155,7 @@ Workflow korrigieren.
 ## Teststrategie
 
 - **Unit-Tests (Vitest + jsdom):** Domänenlogik, API/Schemas, Stores,
-  Komponenten. 65 Dateien, 474 Tests.
+  Komponenten. 66 Dateien, 511 Tests.
 - **Komponenten-Tests mit MSW:** HTTP-APIs werden gemockt
   (`src/test/`); keine Live-Netzwerkzugriffe.
 - **E2E (Playwright):** Chromium und WebKit gegen einen lokalen
@@ -163,13 +175,15 @@ Workflow korrigieren.
 Geprüft mit `npm run budgets` nach `BASE_PATH=/WetterApp/ npm run build`
 (gzip, Karten-Chunk per dynamischem Import ausgeschlossen):
 
-| Kategorie                               | Gemessen      | Budget | Status |
-| --------------------------------------- | ------------- | ------ | ------ |
-| Initiales JS (ohne Karten-Chunk)        | 176,1 KB gzip | 200 KB | OK     |
-| Karten-Chunk (MapLibre + BigPictureMap) | 264,8 KB gzip | 400 KB | OK     |
-| Fonts (`*.woff2`)                       | 26,0 KB gzip  | 60 KB  | OK     |
+| Kategorie                                         | Gemessen       | Budget | Status |
+| ------------------------------------------------- | -------------- | ------ | ------ |
+| Initiales JS (ohne Karten-Chunk)                  | 177,6 KB gzip  | 200 KB | OK     |
+| Karten-Chunk (MapLibre + Worker + BigPictureMap)  | 405,2 KB gzip  | 420 KB | OK     |
+| Fonts (`*.woff2`)                                 | 26,0 KB gzip   | 60 KB  | OK     |
 
-Keine Abweichungen; keine Optimierung erforderlich.
+Das Karten-Budget wurde von 400 auf 420 KB angehoben, weil MapLibre GL JS v6
+seinen Web-Worker als separate Datei benötigt (Fix für fehlgeschlagene
+Worker-Initialisierung im Produktions-Build); ohne Worker lud die Karte nicht.
 
 ## Abnahmestand (§11, Stand m6-05)
 
@@ -200,7 +214,7 @@ Offen-Liste unten – sie wurden **nicht** behauptet.
 | Kontraste WCAG AA (Text) | erfüllt | Berechnet: Tinte/Papier 16,7, `graphite` 7,8, Dark-`muted` 9,0; `muted-line` nur Raster-/Linienfarbe |
 | Dark Mode vollständig | teilweise | Dark-Tokens in `tokens.css`; visuelle Geräteprüfung offen |
 | Kein Backend, keine Keys/Tracker/Cookies, keine externen Fonts | erfüllt | `grep` über `src/`, `index.html`, `public/`, `package.json` (m6-05, keine Treffer) |
-| Performance-Budgets | erfüllt | `BASE_PATH=/WetterApp/ npm run build` + `npm run budgets`: 176,2 / 264,8 / 26,0 KB gzip |
+| Performance-Budgets | erfüllt | `BASE_PATH=/WetterApp/ npm run build` + `npm run budgets`: 177,6 / 405,2 / 26,0 KB gzip (Karten-Budget 420 KB inkl. MapLibre-Worker) |
 | CI (lint, typecheck, Tests, Build, Budgets) | erfüllt | `.github/workflows/deploy.yml` |
 | Hash-Routing, SW-Scope unter Unterpfad | erfüllt | `src/app/router.tsx`, Build mit `BASE_PATH=/WetterApp/` |
 | Lighthouse (mobil) | offen | Kein Chrome/Chromium im Arbeitsumfeld, keine Playwright-Browser installiert; kein Ergebnis erfunden. Nach Installation z. B. `npx lighthouse http://localhost:4173/WetterApp/ --preset=mobile --output=json --output-path=.pi-build/lighthouse.json` gegen `vite preview` |
@@ -211,7 +225,7 @@ Offen-Liste unten – sie wurden **nicht** behauptet.
 - Android Chrome: Installation, Standalone, Geolocation, WebGL-Karte, Offline-Verhalten.
 - Echte Live-APIs unter Feldbedingungen: DWD-WMS/WFS-Verfügbarkeit, Open-Meteo-Limits (429), Kartenkacheln offline.
 - Tastaturbedienung und Screenreader (NVDA/VoiceOver) im Browser.
-- E2E (`npm run e2e`) – zuletzt m6-02: 19 passed, 1 skipped (Offline-Reload WebKit); in m6-05 nicht erneut ausführbar (keine Browser-Binaries).
+- E2E (`npm run e2e`) – zuletzt erneut ausgeführt: 19 passed, 1 skipped (Offline-Reload WebKit); Browser-Binaries für Chromium und WebKit vorhanden.
 
 ## Bekannte Grenzen & Risiken
 

@@ -73,6 +73,7 @@ async function checkForecast() {
     longitude: LONGITUDE,
     timezone: 'auto',
     timeformat: 'unixtime',
+    models: 'icon_seamless',
     forecast_days: '10',
     forecast_hours: '120',
     forecast_minutely_15: '8',

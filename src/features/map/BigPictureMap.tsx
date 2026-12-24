@@ -9,6 +9,10 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './BigPictureMap.css';
+// MapLibre GL JS v6 lädt seinen Worker standardmäßig relativ zur eigenen
+// Modul-URL (`./maplibre-gl-worker.mjs`). Im Vite-Build existiert diese Datei
+// nicht; deshalb den Worker explizit bündeln und seine URL setzen.
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 import { useEffect, useRef, useState } from 'react';
 import type { MapLayer } from './layers';
@@ -99,6 +103,7 @@ export default function BigPictureMap({
       // prettier-ignore
       const maplibregl = await import("maplibre-gl");
       if (cancelled) return;
+      maplibregl.setWorkerUrl(maplibreWorkerUrl);
       const style = await fetchBasemapStyle(currentDark, abortController.signal);
       if (cancelled) return;
       if (!containerRef.current) {

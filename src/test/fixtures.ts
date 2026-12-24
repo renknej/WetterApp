@@ -240,6 +240,14 @@ export const wmsCapabilitiesXml = `<?xml version="1.0" encoding="UTF-8"?>
   </Capability>
 </WMS_Capabilities>`;
 
+export const reverseGeocodingFixture = {
+  latitude: 52.52,
+  longitude: 13.405,
+  countryCode: 'DE',
+  countryName: 'Deutschland',
+  principalSubdivision: 'Berlin',
+};
+
 export const geocodingFixture = {
   generationtime_ms: 1.1,
   results: [

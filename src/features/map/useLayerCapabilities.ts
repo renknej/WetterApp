@@ -13,7 +13,7 @@ import { buildWmsCapabilitiesUrl } from './wms';
 
 const CACHE_TTL_MS = 1_800_000; // 30 Minuten
 const GC_TIME_MS = 24 * 60 * 60 * 1000; // 24 Stunden
-const FETCH_TIMEOUT_MS = 20_000; // 20 Sekunden
+const FETCH_TIMEOUT_MS = 45_000; // 45 Sekunden (DWD-Capabilities sind ~2 MB und teils langsam)
 const CACHE_PREFIX = 'wetter.wmscaps.v1:';
 
 interface CachedCapabilities {
@@ -113,8 +113,15 @@ async function fetchLayerCapabilities(
     const all = parseWmsCapabilities(xml);
     const metas: WmsLayerMeta[] = [];
     for (const entry of layer.wmsLayers) {
-      const meta = all.get(entry.layer);
-      if (meta) metas.push(meta);
+      // Der DWD liefert Layer-Namen je nach Endpoint mit oder ohne
+      // `dwd:`-Präfix (z. B. `Icon-eu_…` vs. `dwd:Icon-eu_…`); beides
+      // akzeptieren, damit die Zeitleiste auch live gefüllt wird.
+      const unprefixed = entry.layer.replace(/^dwd:/, '');
+      const meta =
+        all.get(entry.layer) ??
+        all.get(unprefixed) ??
+        all.get(`dwd:${unprefixed}`);
+      if (meta) metas.push({ ...meta, name: entry.layer });
     }
     writeCache(layer.id, metas);
     return metas;

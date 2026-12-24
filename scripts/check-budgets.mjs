@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 
 const BUDGETS = {
   initial: 204800, // 200 KB gzip
-  map: 409600, // 400 KB gzip
+  map: 430080, // 420 KB gzip (MapLibre v6 + separater Worker + BigPictureMap)
   fonts: 61440, // 60 KB gzip
 };
 

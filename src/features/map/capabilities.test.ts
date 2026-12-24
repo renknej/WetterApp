@@ -118,6 +118,22 @@ describe('parseWmsCapabilities', () => {
     ]);
   });
 
+  it('liest Zeitwerte auch aus Extent (DWD-Live-Format mit selbstschließendem Dimension)', () => {
+    const xml = `<?xml version="1.0"?><WMS_Capabilities version="1.1.1"><Capability>
+      <Layer><Name>Icon-eu_reg00625_fd_sl_QFF</Name><Title>QFF</Title>
+        <Dimension name="time" units="ISO8601"/>
+        <Extent name="time" default="current" nearestValue="0">2026-12-23T00:00:00.000Z/2026-12-23T05:00:00.000Z/PT1H</Extent>
+        <Style><Name>icon-eu_reg00625_fd_sl_qff_isolines</Name></Style>
+      </Layer></Capability></WMS_Capabilities>`;
+    const result = parseWmsCapabilities(xml);
+    const meta = result.get('Icon-eu_reg00625_fd_sl_QFF');
+    expect(meta?.title).toBe('QFF');
+    expect(meta?.styles).toEqual(['icon-eu_reg00625_fd_sl_qff_isolines']);
+    expect(meta?.times).toHaveLength(6);
+    expect(meta?.times[0]).toBe(Date.UTC(2026, 11, 23, 0, 0, 0) / 1000);
+    expect(meta?.times[5]).toBe(Date.UTC(2026, 11, 23, 5, 0, 0) / 1000);
+  });
+
   it('wirft DataFormatError bei ExceptionReport und ungültigem XML', () => {
     expect(() =>
       parseWmsCapabilities(

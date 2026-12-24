@@ -171,10 +171,15 @@ export function parseWmsCapabilities(xml: string): Map<string, WmsLayerMeta> {
       if (styleName && !styles.includes(styleName)) styles.push(styleName);
     }
 
+    // DWD liefert Zeitwerte teils in `<Dimension name="time">…</Dimension>`
+    // (mit Text), teils in einem separaten `<Extent name="time">…</Extent>`
+    // nach selbstschließendem `<Dimension …/>`. Beide Varianten auswerten.
     const times: number[] = [];
-    for (const dimension of directChildren(layer, 'Dimension')) {
-      if ((dimension.getAttribute('name') ?? '').toLowerCase() !== 'time') continue;
-      times.push(...expandDimensionText(dimension.textContent ?? ''));
+    for (const kind of ['Dimension', 'Extent'] as const) {
+      for (const node of directChildren(layer, kind)) {
+        if ((node.getAttribute('name') ?? '').toLowerCase() !== 'time') continue;
+        times.push(...expandDimensionText(node.textContent ?? ''));
+      }
     }
 
     const uniqueTimes = [...new Set(times)]

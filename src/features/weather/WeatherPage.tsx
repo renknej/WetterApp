@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { resolveForecastModel } from '../../api/forecastModels';
 import { useEnsemble, useForecast } from '../../api/queries';
 import type { EnsembleData } from '../../api/ensemble';
 import { isInGermany } from '../../api/regions';
@@ -112,6 +113,7 @@ export function WeatherPage() {
   const { settings } = useSettings();
 
   const place = placeId ? findPlace(placeId) : undefined;
+  const forecastModel = resolveForecastModel(place?.countryCode);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
@@ -292,6 +294,11 @@ export function WeatherPage() {
         </>
       ) : null}
       <footer>
+        {place ? (
+          <p>
+            Prognosemodell: {forecastModel.label} – {forecastModel.provider}
+          </p>
+        ) : null}
         <p>
           <Link to="/info/quellen">Quellen &amp; Datenschutz</Link>
         </p>
